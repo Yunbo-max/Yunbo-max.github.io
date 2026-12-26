@@ -8,7 +8,7 @@ redirect_from:
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yunbo Long · University of Cambridge</title>
 <meta name="description" content="Yunbo Long, PhD candidate at Cambridge. Research on autonomous agents, recursive reasoning and generative models.">
-<link rel="stylesheet" href="/assets/folio.css"></head>
+<link rel="stylesheet" href="/assets/folio.css?v=walk1"></head>
 <body>
 <header><nav><a class="logo" href="#planet"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="20" cy="20" r="13"/><ellipse cx="20" cy="20" rx="20" ry="5" transform="rotate(-30 20 20)"/><circle cx="32" cy="5" r="2" fill="currentColor"/></svg>Yunbo Long</a>
 <a href="#about">About</a><a href="#publications">Publications</a><a href="/research-autopilot/">Research Autopilot ↗︎</a><a href="/files/Yunbo_Long_CV27.pdf">CV ↗︎</a>
@@ -18,10 +18,15 @@ redirect_from:
 <h1>Yunbo <i>Long</i></h1>
 <div class="degree">PhD Candidate · University of Cambridge</div>
 <p>I study how AI agents learn from experience, reason together and improve their own decisions.</p>
-<a class="primary" href="#about">Academic profile &nbsp; ↓</a><a class="secondary" href="#publications">Publications ↗︎</a></div>
-<div id="scene"><canvas id="globe" aria-label="Interactive Cambridge planet. Drag or use arrow keys to rotate." tabindex="0"></canvas>
+<a class="primary" id="explore" href="#about">Walk around &nbsp; →</a><a class="secondary" href="#about">Academic profile ↓</a></div>
+<div id="scene"><canvas id="globe" aria-label="Interactive Cambridge planet. Use WASD or arrow keys to walk. Enter opens a nearby place. Escape returns." tabindex="0"></canvas>
 <a href="#about">About</a><a href="#publications">Publications</a><a href="/research-autopilot/">Autopilot ↗︎</a>
-</div></div><div class="hint">↔ &nbsp; Drag to rotate &nbsp; · &nbsp; Select a landmark</div>
+</div></div>
+<div class="hint">W A S D &nbsp; · &nbsp; Drag to explore &nbsp; · &nbsp; Click a place to walk there</div>
+<div id="walkbar" hidden><button id="leave">← Home</button><button id="places" aria-expanded="false">Places ▾</button><button id="ride">Ride train</button><button id="light">Night</button></div>
+<div id="destinations" hidden></div>
+<div id="walkfoot" hidden><div id="progress" role="status"></div><button id="enterPlace" hidden></button><small>WASD or drag to walk · Tap the ground to move · Esc to exit</small></div>
+<dialog id="reader" aria-label="Academic profile"><div class="readerbar"><button id="closeReader">← Back to planet</button><a id="fullPage">Full page ↗</a></div><div id="sky" hidden></div><div id="article"></div></dialog>
 </section>
 <main><section id="about">
 <img class="portrait" src="/images/WechatIMG27.jpg" alt="Yunbo Long">
@@ -31,7 +36,7 @@ redirect_from:
 <p>My research spans <b>autonomous agents</b>, <b>recursive reasoning</b> and <b>generative models</b>. I study how agents negotiate, share knowledge and learn from their own outputs.</p>
 <p>In October 2026, I launched <a href="/research-autopilot/">Research Autopilot</a> to help researchers work with AI agents from the first idea through experiments and publication.</p>
 <div class="links"><a href="mailto:yl892@cam.ac.uk">Email</a><a href="https://scholar.google.com/citations?user=OL_fj-YAAAAJ&amp;hl=en">Google Scholar</a><a href="https://github.com/Yunbo-max">GitHub</a><a href="https://www.linkedin.com/in/yunbo-long-ab192a1b7/">LinkedIn</a></div></section>
-<section><h2>News</h2><section class="profile-list-section profile-list-section--news" aria-label="Latest news"><ul class="profile-list">
+<section id="news"><h2>News</h2><section class="profile-list-section profile-list-section--news" aria-label="Latest news"><ul class="profile-list">
 <li class="profile-list__item"><time class="profile-list__date" datetime="2026-12">Dec 2026</time><span>Our paper on occupancy-budgeted Wasserstein robust MDPs was accepted for an <b>oral presentation at AAAI 2027</b>! 🎉</span></li>
 <li class="profile-list__item"><time class="profile-list__date" datetime="2026-12">Dec 2026</time><span><a href="https://arxiv.org/abs/2605.22721">Self-Evolving Multi-Agent Systems via Decentralized Memory</a> was accepted at <b>ICLR 2027</b>! 🎉</span></li>
   <li class="profile-list__item"><time class="profile-list__date" datetime="2026-08">Aug 2026</time><span class="profile-list__content"><span class="profile-list__title">EmoDistill accepted to EMNLP 2026 LLM Agents Track</span></span></li>
@@ -139,23 +144,23 @@ redirect_from:
 
 <script src="/assets/js/show_publications.js"></script>
 </section>
-<section><h2>Experience</h2><div class="experience-container">
+<section id="experience"><h2>Experience</h2><div class="experience-container">
   <div class="experience-card"><img class="experience-logo" src="/images/institutions/cambridge.svg" alt="University of Cambridge crest" loading="lazy" decoding="async"><div class="experience-info"><strong>University of Cambridge</strong><br>2022 – 2026<br>MPhil &amp; PhD, Department of Engineering</div></div>
   <div class="experience-card"><img class="experience-logo" src="/images/institutions/birmingham.svg" alt="University of Birmingham crest" loading="lazy" decoding="async"><div class="experience-info"><strong>University of Birmingham</strong><br>2020 – 2022<br>B.Eng., First-Class Honours · Research Assistant, Robotics Lab</div></div>
   <div class="experience-card"><img class="experience-logo" src="/images/institutions/whut.webp" alt="Wuhan University of Technology crest" loading="lazy" decoding="async"><div class="experience-info"><strong>Wuhan University of Technology</strong><br>2018 – 2020<br>B.Sc. · GPA: 3.8/4.0 · WUTE Member</div></div>
   <div class="experience-card"><img class="experience-logo" src="/images/institutions/shenzhen-middle-school.webp" alt="Shenzhen Middle School crest" loading="lazy" decoding="async"><div class="experience-info"><strong>Shenzhen Middle School</strong><br>2015 – 2018</div></div>
 </div>
 </section>
-<section><h2>Awards</h2><section class="profile-list-section profile-list-section--awards" aria-label="Awards"><ul class="profile-list">
+<section id="awards"><h2>Awards</h2><section class="profile-list-section profile-list-section--awards" aria-label="Awards"><ul class="profile-list">
   <li class="profile-list__item"><time class="profile-list__date">🏆</time><span class="profile-list__content"><span class="profile-list__title">Queens' College PhD Scholarship</span><span class="profile-list__meta">University of Cambridge</span></span></li>
   <li class="profile-list__item"><time class="profile-list__date">🏆</time><span class="profile-list__content"><span class="profile-list__title">Conference Scholarship</span><span class="profile-list__meta">Department of Engineering, University of Cambridge</span></span></li>
   <li class="profile-list__item"><time class="profile-list__date">🏆</time><span class="profile-list__content"><span class="profile-list__title">Frank Wallace Scholarship</span><span class="profile-list__meta">1st in academic performance, Years 2–3 · University of Birmingham</span></span></li>
 </ul></section>
 </section>
-<section><h2>Academic service</h2><section class="profile-list-section profile-list-section--awards" aria-label="Academic service"><ul class="profile-list">
+<section id="service"><h2>Academic service</h2><section class="profile-list-section profile-list-section--awards" aria-label="Academic service"><ul class="profile-list">
   <li class="profile-list__item"><time class="profile-list__date">Conference</time><span class="profile-list__content"><span class="profile-list__title">Reviewer</span><span class="profile-list__meta">NeurIPS · AAAI · ICLR</span></span></li>
   <li class="profile-list__item"><time class="profile-list__date">Journal</time><span class="profile-list__content"><span class="profile-list__title">Reviewer</span><span class="profile-list__meta">IEEE TNNLS · TKDE · TIFS · TDSC · TMC · TSMC · TFS · ACM TKDD</span></span></li>
 </ul></section>
 </section>
 <footer>© Yunbo Long <a href="#planet">Back to the planet ↑</a></footer></main>
-<script src="/assets/three.min.js"></script><script src="/assets/planet.js"></script></body></html>
+<script src="/assets/three.min.js"></script><script src="/assets/planet.js?v=walk1"></script></body></html>

@@ -18,7 +18,7 @@ byId('theme').onclick=()=>{
   updateLighting();
 };
 function buildWorld(T){
- const canvas=byId('globe'), box=byId('scene'), tags=[...box.querySelectorAll('a')];
+ const canvas=byId('globe'), box=byId('scene'), tags=[...box.querySelectorAll(':scope > a')];
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
  const scene=new T.Scene(), cam=new T.OrthographicCamera(-4,4,4,-4,.1,50);
@@ -58,7 +58,7 @@ function buildWorld(T){
  }
  terrain.setAttribute('color',new T.Float32BufferAttribute(colors,3));
  mesh(world,terrain,new T.MeshLambertMaterial({vertexColors:true,flatShading:true}),0,0,0);
- function tree(p,s){
+ const woods=[];function tree(p,s){woods.push(p);
    block(p,wood,0,.13*s,0,.055*s,.33*s,.055*s);
    const col=[0x176c58,0x36894d,0x64a64d,0xf4ad3b,0x257967][Math.floor(random()*5)];
    if(random()<.5){cyl(p,col,0,.27*s,0,0,.16*s,.37*s,7);cyl(p,col,0,.41*s,0,0,.13*s,.32*s,7)}
@@ -98,7 +98,7 @@ function buildWorld(T){
  mesh(dome,new T.SphereGeometry(.41,16,8,0,2*PI,0,PI/2),0x248880,0,.56,0);
  const scope=new T.Group();dome.add(scope);scope.position.y=.77;scope.rotation.z=-.99;
  cyl(scope,slate,0,.29,0,.108,.09,.56);cyl(scope,0xffb849,0,.56,0,.135,.135,.1);
- for(let [x,y] of [[-1.26,.58],[-.8,.58],[1.24,.52],[1.63,.99],[-1.87,.8],[2.6,.72],[3.6,.6],[3,.94]])house(ground(x,y,-.04),.42,.36,red);
+ const houses=[];for(let [x,y] of [[-1.26,.58],[-.8,.58],[1.24,.52],[1.63,.99],[-1.87,.8],[2.6,.72],[3.6,.6],[3,.94]]){const hut=ground(x,y,-.04);houses.push(hut);house(hut,.42,.36,red);}
  for(let x of [-1.6,-1.35,-.61,-.4,.49,.78,1.48,1.8,2.45,-2.15])tree(ground(x,.47),.95);
  const bridge=ground(.116,.38,.03);
  for(let i=-7;i<=7;i++){
@@ -140,47 +140,329 @@ function buildWorld(T){
    glass.color.set(night?0xffcd61:slate);moon.material.color.set(night?0xfff5cc:0xffcf56);
    cloudMat.color.set(night?0x909bd1:0xffffff);draw();
  };
- const pins=[[college,1.63],[dome,1.55],[balloon,.62]];
- function draw(){
-   renderer.render(scene,cam);
-   const used=[];
-   pins.forEach(([obj,h],i)=>{
-     const v=obj.localToWorld(new T.Vector3(0,h,0));
-     const hide=v.z< -1.65;
-     v.project(cam);const tag=tags[i];tag.hidden=hide;
-     const x=Math.max(14,Math.min(86,(1+v.x)*50))*box.clientWidth/100;
-     let y=Math.max(.11,(1-v.y)/2)*box.clientHeight;
-     if(!hide){
-       for(let step=0;step<3&&used.some(([a,b])=>Math.abs(a-x)<104&&Math.abs(b-y)<38);step++)y+=40;
-       used.push([x,y]);
-     }
-     tag.style.left=x+'px';tag.style.top=y+'px';
+ // Use unit vectors for routes, so crossing the map seam or poles is continuous.
+ const V=T.Vector3,Q=T.Quaternion,up=new V(0,1,0),right=new V(1,0,0);
+ function point(lon,lat){return new V(Math.sin(lon)*Math.cos(lat),Math.sin(lat),Math.cos(lon)*Math.cos(lat))}
+ const walker=new T.Group(),body=new T.Group(),figure=new T.Group();
+ walker.scale.setScalar(1.18);world.add(walker);walker.add(figure);figure.add(body);
+ const legs=[],arms=[];
+ const coat=0xff5323,boot=0x1b2946,skin=0xffbc83;
+ function joint(x,y){const o=new T.Group();body.add(o);o.position.set(x,y,0);return o}
+ for(const side of [-1,1]){
+   const leg=joint(.048*side,.162);legs.push(leg);
+   block(leg,slate,0,-.07,0,.069,.133,.074);
+   block(leg,boot,0,-.138,.014,.079,.05,.115);
+   const arm=joint(.108*side,.275);arms.push(arm);
+   cyl(arm,coat,0,-.055,0,.042,.037,.12);
+   orb(arm,skin,0,-.126,0,.04);
+   orb(body,boot,side*.049,.417,.114,.013,.021,.011);
+ }
+ cyl(body,coat,0,.22,0,.092,.108,.157);
+ block(body,0x194d62,0,.23,-.102,.15,.17,.077);
+ block(body,0x63d2bb,0,.255,-.145,.13,.04,.015);
+ cyl(body,0xffcc45,0,.313,0,.112,.116,.053);
+ orb(body,skin,0,.424,0,.137,.142,.128);
+ orb(body,0x322534,0,.46,-.035,.15,.14,.121);
+ cyl(body,coat,0,.524,0,.111,.154,.085);
+ cyl(body,0xf14325,0,.49,.04,.155,.155,.024);
+ orb(body,0xffcf54,0,.59,0,.048);
+ const shadow=orb(walker,new T.MeshBasicMaterial({color:0x10243c,transparent:true,opacity:.24}),0,.004,0,.156,.009,.115);
+ const raft=block(walker,0xe0853e,0,-.01,0,.33,.054,.46);
+ const obstacles=[college,dome,...houses].map((obj,i)=>({v:obj.position.clone().normalize(),r:i===0?.315:i===1?.222:.152}));
+ const free=v=>obstacles.every(o=>v.distanceToSquared(o.v)>o.r*o.r);
+ // A small geodesic navigation graph keeps automatic journeys clear of buildings.
+ const graph=[];
+ for(let i=0;i<1150;i++){
+   const v=point(i*2.39996323,Math.asin((i+.5)/575-1));
+   if(free(v))graph.push({v,edges:[]});
+ }
+ for(let i=0;i<graph.length;i++){
+   const a=graph[i];
+   for(let j=0;j<i;j++){
+     const b=graph[j];if(a.v.distanceToSquared(b.v)<.034&&free(a.v.clone().add(b.v).normalize())){a.edges.push(b);b.edges.push(a)}
+   }
+ }
+ const trail=Array.from({length:32},()=>orb(world,new T.MeshBasicMaterial({color:0xffeb93}),0,0,0,.032));
+ const posNow=point(-.285,.735);
+ function nearest(v){return graph.reduce((a,b)=>a.v.distanceToSquared(v)<b.v.distanceToSquared(v)?a:b)}
+ function route(dest){
+   const origin=nearest(posNow),finish=nearest(dest);
+   const prev=new Map([[origin,null]]),queue=[origin];
+   for(const a of queue){
+     if(a===finish)break;
+     for(const b of a.edges)if(!prev.has(b)){prev.set(b,a);queue.push(b)}
+   }
+   const list=[];
+   for(let n=finish;n&&n!==origin;n=prev.get(n))list.unshift(n.v);
+   if(free(dest))list.push(dest);
+   return list.length?list:[finish.v];
+ }
+ const planet=byId('planet'),reader=byId('reader'),menu=byId('destinations'),openButton=byId('enterPlace');
+ const places=[
+   [college,1.63,'About','#about',-.72,.655],
+   [dome,1.55,'Publications','#publications',.88,.61],
+   [balloon,.62,'Autopilot','/research-autopilot/',.08,1.27],
+   [houses[0],.78,'News','#news',-1.26,.35],
+   [houses[2],.78,'CV','/files/Yunbo_Long_CV27.pdf',1.24,.35],
+   [houses[4],.78,'Experience','#experience',-1.87,.55],
+   [houses[5],.78,'Awards','#awards',2.6,.48],
+   [houses[6],.78,'Service','#service',3.6,.36],
+   [houses[3],.78,'Contact','#about',1.63,.76]
+ ].map(([obj,height,name,url,x,y],i)=>{
+   const tag=tags[i]||document.createElement('a');
+   tag.textContent=name;tag.href=url;box.append(tag);
+   const item={obj,height,name,url,tag,stop:point(x,y)};
+   obj.userData.place=item;
+   const button=document.createElement('button');button.textContent=name;button.onclick=()=>go(item);menu.append(button);
+   tag.onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();go(item)}};
+   return item;
+ });
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const keys=new Set(),anchor=point(0,1.07);
+ let dirty=true,active=false,ride=false,trainAngle=0,journey=[],goal=null,near=null,drag=null,pace=0,zoom=1;
+ const train=new T.Group();world.add(train);
+ const track=mesh(world,new T.TorusGeometry(R*Math.cos(.43),.019,6,112),slate,0,-R*Math.sin(.43),0);track.rotation.x=PI/2;
+ const cars=[];
+ for(let i=0;i<4;i++){
+   const car=new T.Group();train.add(car);cars.push(car);
+   block(car,i?0x008f87:red,0,.105,0,.314,.153,.158);
+   block(car,cream,0,.195,0,.33,.041,.17);
+   for(const x of [-.095,0,.095])for(const z of [-.081,.081])block(car,glass,x,.132,z,.061,.068,.01);
+   if(!i)cyl(car,slate,.1,.26,0,.044,.03,.12);
+ }
+ function rail(){
+   cars.forEach((car,i)=>{
+     const a=trainAngle-i*.182;
+     car.position.copy(point(a,-.43)).multiplyScalar(R+.025);
+     car.rotation.set(.43,a,0,'YXZ');
    });
  }
- new ResizeObserver(()=>{
-   const w=box.clientWidth,h=box.clientHeight;
-   const r=3.58*Math.max(1,w/h);cam.left=-r;cam.right=r;cam.top=r*h/w;cam.bottom=-cam.top;
-   cam.updateProjectionMatrix();renderer.setSize(w,h,false);draw();
- }).observe(box);
- let start=null;
- canvas.onpointerdown=e=>{start=e.clientX;canvas.setPointerCapture(e.pointerId)};
- canvas.onpointermove=e=>{if(start!==null){world.rotation.y+=(e.clientX-start)*5/box.clientWidth;start=e.clientX;draw()}};
- canvas.onlostpointercapture=()=>{start=null};
- canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home'].includes(e.key)){e.preventDefault();world.rotation.y=e.key==='Home'?0:world.rotation.y+(e.key==='ArrowLeft'?-.2:.2);draw()}};
- updateLighting();
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   let last=0;
-   function frame(t){
-     if(t-last>42&&box.getBoundingClientRect().bottom>0){
-       last=t;balloon.position.y=2.55+.055*Math.sin(t/1100);
-       clouds.forEach(([p,x],i)=>p.position.x=x+.11*Math.sin(i+t/2350));draw();
-     }
-     requestAnimationFrame(frame);
-   }
-   requestAnimationFrame(frame);
+ const gem=ground(-2.55,.23);mesh(gem,new T.OctahedronGeometry(.125),new T.MeshBasicMaterial({color:0xffc14e}),0,.13,0);
+ function status(s){if(byId('progress').textContent!==s)byId('progress').textContent=s}
+ function showMenu(on){menu.hidden=!on;byId('places').setAttribute('aria-expanded',String(on))}
+ function start(){
+   if(active)return;
+   dirty=true;active=true;planet.classList.add('walking');document.body.style.overflow='hidden';
+   byId('walkbar').hidden=byId('walkfoot').hidden=false;
+   byId('light').textContent=night?'Day':'Night';canvas.focus({preventScroll:true});resize();
  }
+ function stopRide(){dirty=true;ride=false;byId('ride').textContent='Ride train'}
+ function cancel(){dirty=true;dx=dy=0;journey=[];goal=null;stopRide();showMenu(false);status('')}
+ function leave(){
+   if(reader.open)closePage();
+   cancel();keys.clear();active=false;dirty=true;drag=null;
+   byId('walkbar').hidden=byId('walkfoot').hidden=true;
+   planet.classList.remove('walking');document.body.style.overflow='';
+   world.quaternion.identity();posNow.copy(point(-.285,.735));figure.rotation.y=0;zoom=1;
+   resize();window.scrollTo({top:0,behavior:'instant'});
+ }
+ function go(item){
+   start();cancel();keys.clear();canvas.focus({preventScroll:true});
+   goal=item;journey=route(item.stop);status('Walking to '+item.name+'…');openButton.hidden=true;
+ }
+ byId('explore').onclick=e=>{e.preventDefault();start()};
+ byId('leave').onclick=leave;
+ byId('places').onclick=()=>showMenu(menu.hidden);
+ byId('light').onclick=()=>{byId('theme').click();byId('light').textContent=night?'Day':'Night';canvas.focus()};
+ byId('ride').onclick=()=>{
+   if(ride){stopRide();status('');return}
+   cancel();keys.clear();ride=true;trainAngle=Math.atan2(posNow.x,posNow.z);
+   byId('ride').textContent='Hop off';status('Cambridge orbital railway');canvas.focus();
+ };
+ // Move the real section into the reader and restore it on close. Filters keep their state.
+ let slot=null;
+ const sky=byId('sky');
+ function constellation(){
+   const papers=[...document.querySelectorAll('#publications .publication-card')];
+   const coords=papers.map((p,i)=>[20+i*37,70+Math.sin(i*4.4)*40]);
+   sky.innerHTML='<svg viewBox="0 0 600 140" aria-label="Publication constellation"><polyline fill="none" stroke="#78afc6" points="'+coords.join(' ')+'"/>'+coords.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="6" tabindex="0" role="button"/>').join('')+'</svg><button></button>';
+   const stars=[...sky.querySelectorAll('circle')],label=sky.querySelector('button');
+   function highlight(i){
+     stars.forEach((star,j)=>star.classList.toggle('hot',i===j));
+     label.textContent=papers[i].querySelector('strong').textContent+' ↓';
+     label.onclick=()=>{showPublications('all');papers[i].scrollIntoView({block:'center'})};
+   }
+   stars.forEach((star,i)=>{
+     star.setAttribute('aria-label',papers[i].querySelector('strong').textContent);
+     star.onfocus=star.onmouseenter=papers[i].onmouseenter=()=>highlight(i);
+     star.onclick=()=>{highlight(i);label.click()};
+     star.onkeydown=e=>{if(e.key==='Enter')star.onclick()};
+   });highlight(0);
+ }
+ function read(place){
+   if(!place)return;
+   if(!place.url.startsWith('#')){location.assign(place.url);return}
+   keys.clear();showMenu(false);
+   const section=document.querySelector(place.url);slot=document.createComment('section');section.before(slot);
+   byId('article').append(section);sky.hidden=place.url!=='#publications';if(!sky.hidden)constellation();
+   byId('fullPage').href=place.url;reader.showModal();reader.scrollTop=0;
+   if(place.name==='Contact')section.querySelector('.links a').focus();
+ }
+ function closePage(){
+   if(!slot)return;
+   slot.replaceWith(byId('article').firstElementChild);slot=null;reader.close();canvas.focus({preventScroll:true});
+ }
+ byId('closeReader').onclick=closePage;byId('fullPage').onclick=leave;
+ reader.oncancel=e=>{e.preventDefault();closePage()};
+ reader.onclick=e=>{if(e.target===reader){const r=reader.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePage()}};
+ openButton.onclick=()=>read(near);
+ const ray=new T.Raycaster(),sphere=new T.Sphere(new V(),R);
+ function pick(e){
+   const r=canvas.getBoundingClientRect();
+   ray.setFromCamera(new T.Vector2((e.clientX-r.left)*2/r.width-1,1-2*(e.clientY-r.top)/r.height),cam);
+   const hit=ray.intersectObject(world,true)[0];
+   for(let obj=hit?.object;obj;obj=obj.parent){
+     if(obj.userData.place)return go(obj.userData.place);
+     if(obj===train)return byId('ride').click();
+     if(obj===gem){byId('theme').click();byId('light').textContent=night?'Day':'Night';return}
+   }
+   const dest=ray.ray.intersectSphere(sphere,new V());
+   if(!dest)return;
+   start();cancel();journey=route(dest.normalize().applyQuaternion(world.quaternion.clone().invert()));
+ }
+ const directions={w:[0,1],a:[-1,0],s:[0,-1],d:[1,0],arrowup:[0,1],arrowdown:[0,-1],arrowleft:[-1,0],arrowright:[1,0]};
+ window.addEventListener('keydown',e=>{
+   if(reader.open||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select,[contenteditable]'))return;
+   const k=e.key.toLowerCase();
+   if(!active&&(planet.getBoundingClientRect().bottom<innerHeight*.5||e.target.closest('main')))return;
+   if(k==='escape'&&active){if(!menu.hidden)showMenu(false);else if(ride||journey.length)cancel();else leave();return}
+   if(Object.hasOwn(directions,k)){
+     e.preventDefault();start();cancel();
+     if(!keys.has(k)){const [a,b]=directions[k];dx+=a*6;dy+=b*6}
+     keys.add(k);canvas.focus({preventScroll:true});
+   }else if((k==='enter'||k==='e')&&!e.repeat&&(e.target===canvas||e.target===document.body)){
+     e.preventDefault();if(!active)start();else if(!openButton.hidden)read(near);
+   }else if(k==='home'&&e.target===canvas)leave();
+ });
+ window.addEventListener('keyup',e=>{dirty=true;keys.delete(e.key.toLowerCase())});
+ window.addEventListener('blur',()=>{keys.clear();drag=null});
+ let dx=0,dy=0;
+ canvas.onpointerdown=e=>{
+   if(e.button!==0)return;canvas.setPointerCapture(e.pointerId);
+   drag={x:e.clientX,y:e.clientY,moved:false};
+ };
+ canvas.onpointermove=e=>{
+   if(!drag)return;
+   const x=e.clientX-drag.x,y=e.clientY-drag.y;
+   if(!drag.moved&&Math.hypot(x,y)<5)return;
+   drag={x:e.clientX,y:e.clientY,moved:true};
+   dirty=true;if(active){cancel();dx-=x;dy+=y}
+   else world.rotation.y+=x*5/box.clientWidth;
+ };
+ canvas.onpointerup=e=>{if(drag&&!drag.moved)pick(e);drag=null};
+ canvas.onlostpointercapture=()=>{drag=null};
+ function move(x,y){
+   const n=posNow.clone().applyQuaternion(world.quaternion);
+   const east=right.clone().addScaledVector(n,-n.x).normalize(),north=n.clone().cross(east);
+   for(const [a,b] of [[x,y],[x,0],[0,y]]){
+     if(!a&&!b)continue;
+     const v=n.clone().addScaledVector(east,a).addScaledVector(north,b).normalize().applyQuaternion(world.quaternion.clone().invert());
+     if(free(v)){posNow.copy(v);return}
+   }
+ }
+ function step(dt){
+   const was=posNow.clone();
+   let x=0,y=0;
+   for(const key of keys){x+=directions[key][0];y+=directions[key][1]}
+   const scale=dt*.83/Math.max(1,Math.hypot(x,y));
+   if(ride)posNow.copy(point(trainAngle,-.43));
+   else if(x||y||dx||dy){
+     const pixels=Math.min(box.clientWidth,box.clientHeight);
+     move(x*scale+T.MathUtils.clamp(dx*2/pixels,-.09,.09),y*scale+T.MathUtils.clamp(dy*2/pixels,-.09,.09));
+   }else if(journey.length){
+     const target=journey[0],dist=posNow.angleTo(target);
+     if(dist<=dt*1.03){posNow.copy(journey.shift());if(!journey.length){near=goal;goal=null;status('')}}
+     else posNow.lerp(target,dt*1.03/dist).normalize();
+   }
+   dx=dy=0;
+   const delta=posNow.clone().sub(was).applyQuaternion(world.quaternion),distance=delta.length();
+   if(active){
+     const current=posNow.clone().applyQuaternion(world.quaternion);
+     const q=new Q().setFromUnitVectors(current,anchor).multiply(world.quaternion);
+     world.quaternion.slerp(q,reduced?1:1-Math.exp(-dt*12));
+     zoom+=((ride?1.46:1.57)-zoom)*(reduced?1:1-Math.exp(-dt*7));
+   }
+   if(distance>1e-6){
+     const yaw=Math.atan2(delta.x,-delta.y);
+     figure.rotation.y+=Math.atan2(Math.sin(yaw-figure.rotation.y),Math.cos(yaw-figure.rotation.y))*Math.min(1,dt*18);
+   }
+   const walk=distance>1e-6&&!ride;
+   if(walk){pace+=distance*15;dirty=true;}
+   const stride=walk?Math.sin(pace):0;
+   legs.forEach((leg,i)=>{leg.rotation.x=(i?1:-1)*stride*.7;arms[i].rotation.x=-leg.rotation.x*.85});
+   body.position.y=.024*Math.abs(stride);
+   const n=posNow.clone().applyQuaternion(world.quaternion);
+   const axis=right.clone().addScaledVector(n,-n.x).normalize();
+   walker.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(axis,n,axis.clone().cross(n))).premultiply(world.quaternion.clone().invert());
+   const b=posNow.clone().multiplyScalar(R).sub(bridge.position).applyQuaternion(bridge.quaternion.clone().invert());
+   const onBridge=Math.abs(b.x)<.63&&Math.abs(b.z)<.205;
+   raft.visible=!ride&&!onBridge&&(Math.abs(river(posNow.x,posNow.y,posNow.z))<.145||posNow.y<-.24+.13*Math.sin(posNow.x*7+posNow.z));
+   const lift=ride?.26:onBridge?Math.max(.04,.19-.28*b.x*b.x):raft.visible?.044:.012;
+   walker.position.copy(posNow).multiplyScalar(R+lift);
+   shadow.visible=!ride;
+   for(const tree of woods)tree.visible=tree.position.distanceToSquared(walker.position)>.085;
+   if(active){
+     near=ride||journey.length?null:places.filter(p=>p.stop.distanceTo(posNow)<.176).sort((a,b)=>a.stop.distanceTo(posNow)-b.stop.distanceTo(posNow))[0];
+     openButton.hidden=!near;
+     if(near)openButton.textContent='Open '+near.name+'  ↗  ·  Enter';
+   }
+ }
+ function draw(){
+   trail.forEach((dot,i)=>{
+     dot.visible=active&&i<journey.length;
+     if(dot.visible)dot.position.copy(journey[i]).multiplyScalar(R+.04);
+   });
+   cam.zoom=zoom;cam.position.y=3.7+2.66*(zoom-1);cam.position.z=10-.88*(zoom-1);cam.updateProjectionMatrix();renderer.render(scene,cam);
+   const w=box.clientWidth,h=box.clientHeight,used=[];
+   for(const [i,p] of places.entries()){
+     const v=p.obj.localToWorld(new V(0,p.height,0));
+     const front=v.clone().dot(cam.position.clone().normalize());
+     v.project(cam);
+     let x=(v.x+1)*w/2,y=(1-v.y)*h/2;
+     if(!active&&i===2&&w<530)y=.087*h;
+     const tag=p.tag;
+     tag.hidden=active?(front<.24||x<12||x>w-12||y<94||y>h-100):(i>2||front<-.7);
+     if(tag.hidden)continue;
+     x=T.MathUtils.clamp(x,55,w-55);y=Math.max(active?104:.087*h,y);
+     for(let k=0;k<4&&used.some(([a,b])=>Math.abs(a-x)<(w<530?91:108)&&Math.abs(b-y)<42);k++)y+=42;
+     if(active&&((Math.abs(x-w/2)<70&&Math.abs(y-h/2)<102)||y>h-105)){tag.hidden=true;continue}
+     used.push([x,y]);tag.style.left=x+'px';tag.style.top=y+'px';
+   }
+ }
+ function resize(){
+   const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
+   const r=3.58*Math.max(1,w/h);cam.left=-r;cam.right=r;cam.top=r*h/w;cam.bottom=-cam.top;
+   renderer.setSize(w,h,false);draw();
+ }
+ new ResizeObserver(resize).observe(box);
+ rail();step(0);resize();updateLighting();
+ // One brief arrival per session. Movement or scrolling immediately takes priority.
+ try{
+   if(!reduced&&!location.hash&&!sessionStorage.getItem('cam-arrived')){
+     sessionStorage.setItem('cam-arrived','1');
+     const arrival=box.animate([{transform:'translateY(22px) scale(.78)',opacity:.25},{transform:'none',opacity:1}],{duration:950,easing:'cubic-bezier(.2,.8,.2,1)'});
+     for(const type of ['pointerdown','keydown','wheel','scroll'])window.addEventListener(type,()=>arrival.finish(),{once:true,passive:true});
+   }
+ }catch{}
+
+ let last=0;
+ function frame(t){
+   requestAnimationFrame(frame);
+   if(t-last<(active?15:42))return;
+   const dt=Math.min(.08,(t-last)/1000);last=t;
+   if(reader.open||box.getBoundingClientRect().bottom<0)return;
+   if(reduced&&!ride&&!drag&&!journey.length&&!keys.size&&!dx&&!dy&&!dirty)return;
+   dirty=false;
+   if(!reduced||ride){
+     trainAngle+=dt*(ride?.58:.095);rail();
+     balloon.position.y=2.55+.055*Math.sin(t/1100);
+     clouds.forEach(([p,x],i)=>p.position.x=x+.11*Math.sin(i+t/2350));
+   }
+   step(dt);draw();
+ }
+ requestAnimationFrame(frame);
 }
 try{buildWorld(window.THREE)}catch(err){
  console.warn(err);byId('scene').hidden=true;document.querySelector('.hint').hidden=true;
- document.querySelector('.intro').style.width='100%';
+ document.querySelector('.intro').style.width='100%';byId('explore').textContent='Academic profile ↓';
 }
