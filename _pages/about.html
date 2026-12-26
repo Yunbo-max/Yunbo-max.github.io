@@ -16,6 +16,12 @@ redirect_from:
 #github-activity img{display:block;width:100%;min-width:560px;height:auto}
 #github-activity .scale{display:flex;align-items:center;justify-content:flex-end;gap:5px;color:var(--muted);font-size:12px;margin:12px 0 0}
 #github-activity .scale i{width:11px;height:11px;border-radius:2px}
+@media(min-width:801px) and (max-height:850px){
+  .questions{margin-bottom:20px}
+  .questions li{padding:8px 0;font-size:clamp(17px,1.5vw,20px)}
+  .intro h1{margin:14px 0 20px}
+  .hero{padding:20px 0 60px}
+}
 </style></head>
 <body>
 <header><nav><a class="logo" href="#planet"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -35,6 +41,7 @@ redirect_from:
 <li>Is attention really all we need?</li>
 <li>Can LLMs learn recursive rules for reasoning and generation that generalize to arbitrary lengths?</li>
 <li>Why do LLM agents struggle to bargain and debate?</li>
+<li>Can LLMs and VLMs improve accuracy by making interdependent decisions jointly in a single forward pass?</li>
 </ol>
 <a class="primary" id="explore" href="#about">Walk around &nbsp; →</a><a class="secondary" href="#about">Academic profile ↓</a></div>
 <div id="scene"><canvas id="globe" aria-label="Interactive Cambridge planet. Use WASD or arrow keys to walk. Enter opens a nearby place. Escape returns." tabindex="0"></canvas>
