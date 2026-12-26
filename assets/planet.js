@@ -6,7 +6,9 @@ function buildWorld(T){
  const canvas=byId('globe'), box=byId('scene'), tags=[...box.querySelectorAll(':scope > a')];
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
- const scene=new T.Scene(), cam=new T.OrthographicCamera(-4,4,4,-4,.1,50);
+ const scene=new T.Scene(), overview=new T.OrthographicCamera(-4,4,4,-4,.1,50);
+ const chase=new T.PerspectiveCamera(42,1,.045,60);
+ let cam=overview,approach=0,pullback=0,turn=0;
  cam.position.set(0,3.7,10);cam.lookAt(0,.38,0);
  const world=new T.Group();scene.add(world);
  const hemi=new T.HemisphereLight(0xfffaff,0xabcaee,1.95);
@@ -43,7 +45,7 @@ function buildWorld(T){
  }
  terrain.setAttribute('color',new T.Float32BufferAttribute(colors,3));
  mesh(world,terrain,new T.MeshLambertMaterial({vertexColors:true,flatShading:true}),0,0,0);
- const woods=[];function tree(p,s){woods.push(p);
+ const woods=[];function tree(p,s){p.userData.tree=true;woods.push(p);
    block(p,wood,0,.13*s,0,.055*s,.33*s,.055*s);
    const col=[0x176c58,0x36894d,0x64a64d,0xf4ad3b,0x257967][Math.floor(random()*5)];
    if(random()<.5){cyl(p,col,0,.27*s,0,0,.16*s,.37*s,7);cyl(p,col,0,.41*s,0,0,.13*s,.32*s,7)}
@@ -306,9 +308,9 @@ function buildWorld(T){
    return item;
  });
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const keys=new Set(),anchor=point(0,1.07);
+ const keys=new Set(),anchor=up;
  let cameraSpeed=0;
- let dirty=true,active=false,ride=false,trainAngle=0,journey=[],goal=null,near=null,drag=null,pace=0,zoom=1;
+ let dirty=true,active=false,ride=false,trainAngle=0,journey=[],goal=null,near=null,drag=null,pace=0;
  const train=new T.Group();world.add(train);
  const track=mesh(world,new T.TorusGeometry(R*Math.cos(.43),.019,6,112),slate,0,-R*Math.sin(.43),0);track.rotation.x=PI/2;
  const cars=[];
@@ -387,7 +389,7 @@ function buildWorld(T){
  }
  function homeView(){
    showMenu(false);
-   const toward=new V(0,Math.sin(1.07),Math.cos(1.07));
+   const toward=anchor;turn=0;figure.rotation.y=PI;
    world.quaternion.setFromUnitVectors(posNow,toward);
    dirty=true;canvas.focus({preventScroll:true});
  }
@@ -400,6 +402,8 @@ function buildWorld(T){
    if(posNow.clone().applyQuaternion(world.quaternion).z<.24){
      posNow.copy(nearest(point(0,.6).applyQuaternion(world.quaternion.clone().invert())).v);
    }
+   approach=reduced?1:0;pullback=cameraSpeed=turn=0;
+   figure.rotation.y=PI;
    dirty=true;active=true;planet.classList.add('walking');document.body.style.overflow='hidden';
    byId('walkbar').hidden=byId('walkfoot').hidden=false;
    spin=0;footOrigin=posNow.clone();farSide=false;canvas.focus({preventScroll:true});resize();
@@ -411,7 +415,7 @@ function buildWorld(T){
    cancel();keys.clear();active=false;dirty=true;drag=null;
    byId('walkbar').hidden=byId('walkfoot').hidden=true;
    planet.classList.remove('walking');document.body.style.overflow='';
-   offset=spin=0;world.quaternion.identity();posNow.copy(point(-.285,.735));figure.rotation.y=0;zoom=1;
+   offset=spin=0;world.quaternion.identity();posNow.copy(point(-.285,.735));figure.rotation.y=0;approach=turn=0;step(0);
    resize();window.scrollTo({top:0,behavior:'instant'});
  }
  function go(item){
@@ -468,7 +472,10 @@ function buildWorld(T){
    if(ride){stopRide();status('');return}
    const r=canvas.getBoundingClientRect();
    ray.setFromCamera(new T.Vector2((e.clientX-r.left)*2/r.width-1,1-2*(e.clientY-r.top)/r.height),cam);
-   const hit=ray.intersectObject(world,true)[0];
+   const hit=ray.intersectObject(world,true).find(({object})=>{
+     for(let o=object;o;o=o.parent)if(!o.visible||o===walker)return false;
+     return true;
+   });
    for(let obj=hit?.object;obj;obj=obj.parent){
      if(obj.userData.place)return go(obj.userData.place);
      if(obj===train)return byId('ride').click();
@@ -497,20 +504,22 @@ function buildWorld(T){
  let dx=0,dy=0,resumeAt=0;
  canvas.onpointerdown=e=>{
    if(e.button!==0)return;resumeAt=performance.now()+6000;spin=0;velocityX=velocityY=0;canvas.setPointerCapture(e.pointerId);
-   drag={x:e.clientX,y:e.clientY,moved:false};
+   drag={x:e.clientX,y:e.clientY,moved:false,orbit:active&&(e.shiftKey||e.button===2)};
  };
  canvas.onpointermove=e=>{
    if(!drag)return;
    const x=e.clientX-drag.x,y=e.clientY-drag.y;
    if(!drag.moved&&Math.hypot(x,y)<5)return;
-   drag={x:e.clientX,y:e.clientY,moved:true};
+   drag.x=e.clientX;drag.y=e.clientY;drag.moved=true;
+   if(drag.orbit){turn+=x*5/box.clientWidth;dirty=true;return}
    dirty=true;
    if(active){
      if(journey.length||ride||!menu.hidden)cancel();
      dx-=x;dy+=y;velocityX=-x;velocityY=y;
    }else{offset+=x*5/box.clientWidth;spin=reduced?0:T.MathUtils.clamp(x*55/box.clientWidth,-2.3,2.3)}
  };
- canvas.onpointerup=e=>{if(drag&&!drag.moved)pick(e);drag=null};
+ canvas.onpointerup=e=>{if(drag&&!drag.moved&&!drag.orbit)pick(e);drag=null};
+ canvas.oncontextmenu=e=>{if(active)e.preventDefault()};
  canvas.onlostpointercapture=()=>{drag=null};
  function move(x,y){
    const n=posNow.clone().applyQuaternion(world.quaternion);
@@ -522,6 +531,10 @@ function buildWorld(T){
    }
  }
  function step(dt){
+   if(active&&turn){
+     world.quaternion.premultiply(new Q().setFromAxisAngle(up,turn));
+     figure.rotation.y+=turn;turn=0;
+   }
    const was=posNow.clone();
    if(!active&&!drag){
      // Idle orbit is camera motion. Earth's solar position still follows UTC.
@@ -552,11 +565,13 @@ function buildWorld(T){
      const current=posNow.clone().applyQuaternion(world.quaternion);
      const q=new Q().setFromUnitVectors(current,anchor).multiply(world.quaternion);
      cameraSpeed+=(Math.min(distance/Math.max(dt,.001),1)-cameraSpeed)*(1-Math.exp(-dt*6));
-     world.quaternion.slerp(q,reduced?1:1-Math.exp(-dt*(10+cameraSpeed*4)));
-     zoom+=((ride?1.29:(1.57-(reduced?0:.115*cameraSpeed)))-zoom)*(reduced?1:1-Math.exp(-dt*7));
+     world.quaternion.slerp(q,reduced?1:1-Math.exp(-dt*(9+cameraSpeed*5)));
+     approach=Math.min(1,approach+dt/1.05);
+     const target=ride?1.32:(reduced?0:.24*cameraSpeed);
+     pullback+=(target-pullback)*(reduced?1:1-Math.exp(-dt*5));
    }
    if(distance>1e-6){
-     const yaw=Math.atan2(delta.x,-delta.y);
+     const yaw=Math.atan2(delta.x,delta.z);
      figure.rotation.y+=Math.atan2(Math.sin(yaw-figure.rotation.y),Math.cos(yaw-figure.rotation.y))*Math.min(1,dt*18);
    }
    const walk=distance>1e-6&&!ride&&!raft.visible;
@@ -590,32 +605,75 @@ function buildWorld(T){
      if(near&&openButton.dataset.place!==near.name){openButton.dataset.place=near.name;openButton.textContent='Open '+near.name+'  ↗  ·  Enter'}
    }
  }
+ // Follow the local tangent plane while the world rolls underneath the walker.
+ const sight=new T.Line3(),eye=new V(),sample=new V(),closest=new V();
+ const scenery=[college,dome,...houses,balloon,...woods];
+ function frameCamera(){
+   cam=active?chase:overview;
+   if(active){
+     const u=approach*approach*(3-2*approach);
+     const portrait=Math.max(0,1-chase.aspect);
+     const dist=2.65+pullback+.86*portrait;
+     const far=3.58*Math.max(1,1/chase.aspect)/Math.tan(PI*42/360);
+     const pitch=.32+.09*u;
+     const radius=far*(1-u)+dist*u;
+     const focus=.38+(R+.51-.38)*u;
+     chase.position.set(0,focus+radius*Math.sin(pitch),radius*Math.cos(pitch));
+     chase.lookAt(0,focus,0);
+   }
+   cam.updateProjectionMatrix();cam.updateMatrixWorld();
+   eye.copy(walker.position).applyQuaternion(world.quaternion);
+   eye.y+=.32;
+   sight.set(cam.position,eye);
+   // Keep roofs and nearby foliage out of the sightline, including on a train.
+   for(const obj of scenery){
+     const tree=obj.userData.tree;
+     obj.visible=!tree||obj.position.distanceToSquared(walker.position)>.085;
+     if(!active||!obj.visible)continue;
+     sample.copy(obj.position).applyQuaternion(world.quaternion);
+     if(sample.z<=eye.z+.05)continue;
+     const high=obj===college?1.51:tree?.58:obj===balloon?.1:.98;
+     const width=obj===college?.88:tree?.29:obj===balloon?.55:.55;
+     const base=sample.length();
+     for(let h=0;h<=high;h+=.22){
+       sample.setLength(base+h);
+       if(sight.closestPointToPoint(sample,true,closest).distanceToSquared(sample)<width*width){
+         obj.visible=false;break;
+       }
+     }
+   }
+   for(const [cloud] of clouds)cloud.visible=!active||cloud.position.z<0;
+ }
  function draw(){
    lightWorld();
    trail.forEach((dot,i)=>{
      dot.visible=active&&i<journey.length;
      if(dot.visible)dot.position.copy(journey[i]).multiplyScalar(R+.04);
    });
-   cam.zoom=zoom;cam.position.y=3.7+2.66*(zoom-1);cam.position.z=10-.88*(zoom-1);cam.updateProjectionMatrix();renderer.render(scene,cam);
+   frameCamera();renderer.render(scene,cam);
    const w=box.clientWidth,h=box.clientHeight,used=[];
    for(const [i,p] of places.entries()){
-     const v=p.obj.localToWorld(new V(0,p.height,0));
+     const v=p.obj.localToWorld(new V(0,active?p.height*.78:p.height,0));
      const front=v.clone().dot(cam.position.clone().normalize());
+     const occluded=active&&sight.set(cam.position,v).closestPointToPoint(new V(),true,closest).length()<R-.025;
      v.project(cam);
      let x=(v.x+1)*w/2,y=(1-v.y)*h/2;
      if(!active&&i===2&&w<530)y=.087*h;
      const tag=p.tag;
-     tag.hidden=active?(front<.24||x<12||x>w-12||y<94||y>h-100):(front<.36||used.length>=3);
+     tag.hidden=active?(!p.obj.visible||v.z>1||v.z< -1||occluded||x<0||x>w||y< -h*.15||y>h-100):(front<.36||used.length>=3);
      if(tag.hidden)continue;
-     x=T.MathUtils.clamp(x,55,w-55);y=Math.max(active?104:.087*h,y);
+     x=T.MathUtils.clamp(x,55,w-55);y=Math.max(active?125:.087*h,y);
      for(let k=0;k<4&&used.some(([a,b])=>Math.abs(a-x)<(w<530?91:108)&&Math.abs(b-y)<42);k++)y+=42;
-     if(active&&((Math.abs(x-w/2)<70&&Math.abs(y-h/2)<102)||y>h-105)){tag.hidden=true;continue}
+     if(active&&((Math.abs(x-w/2)<Math.max(70,h*.1)&&y>h*.32&&y<h*.76)||y>h-105)){tag.hidden=true;continue}
      used.push([x,y]);tag.style.left=x+'px';tag.style.top=y+'px';
    }
  }
  function resize(){
    const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
-   const r=3.58*Math.max(1,w/h);cam.left=-r;cam.right=r;cam.top=r*h/w;cam.bottom=-cam.top;
+   byId('walkfoot').querySelector('small').textContent=matchMedia('(pointer:coarse)').matches||w<650
+     ?'Drag to walk · Tap a place to visit'
+     :'WASD or drag to walk · Right-drag to look around · Esc to exit';
+   const r=3.58*Math.max(1,w/h);overview.left=-r;overview.right=r;overview.top=r*h/w;overview.bottom=-overview.top;chase.aspect=w/h;
    renderer.setSize(w,h,false);draw();
  }
  new ResizeObserver(resize).observe(box);
