@@ -83,7 +83,46 @@ function buildWorld(T){
  mesh(dome,new T.SphereGeometry(.41,16,8,0,2*PI,0,PI/2),0x248880,0,.56,0);
  const scope=new T.Group();dome.add(scope);scope.position.y=.77;scope.rotation.z=-.99;
  cyl(scope,slate,0,.29,0,.108,.09,.56);cyl(scope,0xffb849,0,.56,0,.135,.135,.1);
- const houses=[];for(let [x,y] of [[-1.26,.58],[-.8,.58],[1.24,.52],[1.63,.99],[-1.87,.8],[2.6,.72],[3.6,.6],[3,.94]]){const hut=ground(x,y,-.04);houses.push(hut);house(hut,.42,.36,red);}
+ const sails=[];
+ function landmark(hut,i){
+   if(i===1||i===5){
+     // Tapered mill with a rotating four-sail hub.
+     cyl(hut,stone,0,.27,0,.14,.226,.55,12);
+     cyl(hut,red,0,.64,0,0,.21,.22,12);
+     block(hut,wood,0,.135,.2,.1,.21,.025);
+     const rotor=new T.Group();hut.add(rotor);rotor.position.set(0,.475,.214);sails.push(rotor);
+     for(let n=0;n<4;n++){
+       const blade=new T.Group();rotor.add(blade);blade.rotation.z=n*PI/2;
+       block(blade,wood,0,.19,0,.017,.39,.018);
+       block(blade,0xffebb3,.045,.246,0,.075,.256,.015);
+     }
+     orb(rotor,red,0,0,.025,.05);
+   }else if(i===2||i===7){
+     for(let j=0;j<4;j++)cyl(hut,j%2?stone:0xc3432f,0,.08+.143*j,0,.181-.017*j,.198-.017*j,.144,14);
+     cyl(hut,slate,0,.61,0,.2,.2,.04,14);
+     cyl(hut,glass,0,.708,0,.114,.114,.16,10);
+     cyl(hut,red,0,.86,0,0,.18,.15,12);
+     for(let k=0;k<6;k++)block(hut,slate,.114*Math.cos(k*PI/3),.712,.114*Math.sin(k*PI/3),.015,.17,.015);
+   }else if(i===0||i===6){
+     block(hut,0xb26044,0,.222,0,.47,.45,.365);
+     block(hut,stone,0,.443,0,.525,.053,.44);
+     for(let k=-2;k<=2;k++){
+       block(hut,cream,k*.1,.242,.21,.034,.38,.045);
+       if(k<2)block(hut,glass,k*.1+.05,.237,.187,.062,.26,.01);
+     }
+     cyl(hut,slate,0,.53,0,.16,.35,.14,4).rotation.y=PI/4;
+     block(hut,stone,.151,.596,-.08,.065,.19,.084);
+   }else{
+     house(hut,.39,.39,i===3?0x37776d:slate);
+     block(hut,red,-.126,.55,-.067,.069,.25,.072);
+     for(let sign of [-1,1])block(hut,wood,.166*sign,.184,.229,.018,.372,.021);
+   }
+ }
+ const houses=[];
+ for(const [x,y] of [[-1.26,.58],[-.8,.58],[1.24,.52],[1.63,.99],[-1.87,.8],[2.6,.72],[3.6,.6],[3,.94]]){
+   const hut=ground(x,y,-.04);landmark(hut,houses.length);houses.push(hut);
+ }
+
  for(let x of [-1.6,-1.35,-.61,-.4,.49,.78,1.48,1.8,2.45,-2.15])tree(ground(x,.47),.95);
  const bridge=ground(.116,.38,.03);
  for(let i=-7;i<=7;i++){
@@ -135,11 +174,28 @@ function buildWorld(T){
    const label='Cambridge · '+london.format(date);
    if(byId('clock').textContent!==label)byId('clock').textContent=label;
  }
+ // Walking uses exactly the surface normal that drives the terrain shader.
+ // The distant view uses the hemisphere facing the camera instead.
+ const facing=new T.Vector3(0,0,1).applyQuaternion(cam.quaternion);
+ const localNormal=new T.Vector3(),tint=new T.Color(),ivory=new T.Color(0xfffaf4),blue=new T.Color(0x7b8db8);
+ const blend=(a,b,k)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')+')';
+ function atmosphere(){
+   const dot=solar.value.dot(active?localNormal.copy(posNow).applyQuaternion(world.quaternion):facing);
+   const day=T.MathUtils.smoothstep(dot,-.17,.22);
+   const dusk=1-T.MathUtils.smoothstep(Math.abs(dot),.01,.37);
+   const tone=(a,b,c)=>blend(a.map((v,i)=>v+(b[i]-v)*day),c,dusk);
+   const sky=planet.style;
+   sky.setProperty('--zenith',tone([12,20,49],[113,190,230],[111,86,119]));
+   sky.setProperty('--horizon',tone([41,58,105],[255,247,218],[255,173,113]));
+   sky.setProperty('--stars',String(1-day));
+   sky.setProperty('--glow',(50+solar.value.x*41)+'%');
+   cloudMat.color.copy(tint.copy(blue).lerp(ivory,day));
+ }
  function lightWorld(){
    ephemeris(Date.now());
    if(!active)world.rotation.set(0,offset-PI/2-subsolar,0);
    solar.value.copy(point(subsolar,declination)).applyQuaternion(world.quaternion);
-   sun.position.copy(solar.value).multiplyScalar(8);
+   sun.position.copy(solar.value).multiplyScalar(8);atmosphere();
  }
  // Shade the hemisphere per fragment, including opposite windows on one building.
  function installTerminator(){
@@ -278,6 +334,42 @@ function buildWorld(T){
  for(const i of [-1,1]){cyl(fox,red,i*.068,.273,.08,0,.05,.124,4);orb(fox,slate,i*.05,.21,.184,.015)}
  orb(fox,cream,0,.168,.175,.073,.05,.062);orb(fox,slate,0,.18,.237,.017);
  const tail=orb(fox,red,.08,.11,-.123,.07,.15,.07);tail.rotation.z=-.48;
+ // One flock glides above the colleges, another follows the lake's shoreline.
+ const wildlife=[];
+ for(let i=0;i<10;i++){
+   const flying=i<5;
+   const root=new T.Group(),bird=new T.Group();root.add(bird);world.add(root);
+   const wings=[],phase=Math.random()*2*PI;
+   const white=0xfff8eb;
+   orb(bird,white,0,0,0,.067,.064,.126);
+   orb(bird,!flying&&i%2?0x18634f:white,0,flying?.024:.082,.09,.057);
+   block(bird,0xff9a28,0,flying?.012:.074,.153,.054,.025,.074);
+   for(const side of [-1,1]){
+     orb(bird,slate,side*.045,flying?.038:.098,.114,.012);
+     const wing=new T.Group();bird.add(wing);wings.push(wing);
+     if(flying){
+       orb(wing,white,side*.116,0,-.018,.145,.027,.066);
+       orb(wing,slate,side*.252,0,-.061,.079,.016,.04);
+     }else orb(wing,0xbc926c,side*.055,0,-.025,.026,.043,.083);
+   }
+   const bearing=i*2*PI/5+(Math.random()-.5)*.33;
+   const speed=flying?.125+Math.random()*.035:.048+Math.random()*.026;
+   wildlife.push(t=>{
+     const lon=bearing+t*speed+.052*Math.sin(.9*t+phase);
+     const lat=flying?.55+.19*Math.sin(.41*t+phase):-.727+.052*Math.sin(.7*t+phase);
+     root.position.copy(point(lon,lat)).multiplyScalar(flying?3.14+.12*Math.sin(t+phase):R+.037+.009*Math.sin(3*t+phase));
+     root.rotation.set(-lat,lon,0,'YXZ');
+     bird.rotation.y=PI/2-.28*Math.cos(.7*t+phase);
+     bird.rotation.x=.06*Math.sin(3*t+phase);
+     if(flying)wings.forEach((w,k)=>w.rotation.z=(k?1:-1)*(.18+.56*Math.sin(6*t+phase)*(.62+.38*Math.cos(t+phase))));
+   });
+ }
+ function animateVillage(t){
+   wildlife.forEach(update=>update(t));
+   sails.forEach((m,i)=>m.rotation.z=t*(.45+i*.12)+.2);
+   tail.rotation.z=-.48+.24*Math.sin(t*3.2);
+ }
+ animateVillage(0);
  let rideArc=0,velocityX=0,velocityY=0,footOrigin=null,farSide=false,circuit=false,oracleIndex=0;
  const discovery=byId('discovery');
  function discover(msg,again=false){
@@ -402,9 +494,9 @@ function buildWorld(T){
  });
  window.addEventListener('keyup',e=>{dirty=true;keys.delete(e.key.toLowerCase())});
  window.addEventListener('blur',()=>{keys.clear();drag=null});
- let dx=0,dy=0;
+ let dx=0,dy=0,resumeAt=0;
  canvas.onpointerdown=e=>{
-   if(e.button!==0)return;spin=0;velocityX=velocityY=0;canvas.setPointerCapture(e.pointerId);
+   if(e.button!==0)return;resumeAt=performance.now()+6000;spin=0;velocityX=velocityY=0;canvas.setPointerCapture(e.pointerId);
    drag={x:e.clientX,y:e.clientY,moved:false};
  };
  canvas.onpointermove=e=>{
@@ -431,7 +523,10 @@ function buildWorld(T){
  }
  function step(dt){
    const was=posNow.clone();
-   if(!active&&!drag){offset+=spin*dt;spin*=Math.exp(-5*dt)}
+   if(!active&&!drag){
+     // Idle orbit is camera motion. Earth's solar position still follows UTC.
+     if(!reduced&&performance.now()>resumeAt&&!box.matches(':hover,:focus-within'))offset+=.036*dt;
+     offset+=spin*dt;spin*=Math.exp(-5*dt)}
    if(active&&!drag&&!reduced&&!keys.size&&!journey.length&&!ride){
      dx+=velocityX*dt*22;dy+=velocityY*dt*22;
      velocityX*=Math.exp(-10*dt);velocityY*=Math.exp(-10*dt);
@@ -542,6 +637,7 @@ function buildWorld(T){
    if(reader.open||box.getBoundingClientRect().bottom<0)return;
    if(reduced&&!ride&&!drag&&!journey.length&&!keys.size&&!dx&&!dy&&!dirty&&Math.floor(Date.now()/1000)===lastTime)return;
    dirty=false;
+   if(!reduced)animateVillage(t/1000);
    if(!reduced||ride){
      trainAngle+=dt*(ride?.58:.095);rail();
      balloon.position.y=2.55+.055*Math.sin(t/1100);
