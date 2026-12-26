@@ -3,9 +3,6 @@ permalink: /about-legacy/
 title: "About Me"
 excerpt: "About Me"
 author_profile: true
-redirect_from: 
-  - /about/
-  - /about.html
 ---
 
 Yunbo is a PhD candidate at the University of Cambridge focusing on unifying data understanding and generation through latent-space modeling with Diffusion-based Generative Models. His research develops principled frameworks that bridge representation learning and controllable generation across heterogeneous data regimes, including discrete (natural language), mixed-type tabular, structured relational/graph data, and emerging multimodal combinations. A central theme involves designing architectures and training objectives that faithfully capture semantics, uncertainty, structure, and cross-domain correspondences while maintaining computational and statistical efficiency.
