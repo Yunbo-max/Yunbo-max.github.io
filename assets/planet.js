@@ -1,22 +1,7 @@
 const byId=id=>document.getElementById(id);
-const picks=[...document.querySelectorAll('.publication-card__layout')].filter(el=>/Self-Evolving Multi|^EmoDistill|^GFC|^ViSA-R2/.test(el.querySelector('strong').textContent));
-picks.sort((a,b)=>Number(b.textContent.includes("ICLR 2027"))-Number(a.textContent.includes("ICLR 2027")));
-let paper=0;
-function selectPaper(step){
-  paper=(paper+step+picks.length)%picks.length;
-  byId('feature').replaceChildren(picks[paper].cloneNode(true));
-}
-byId('prev').onclick=()=>selectPaper(-1);
-byId('next').onclick=()=>selectPaper(1);
-selectPaper(0);
-let night=false, updateLighting=()=>{};
-byId('theme').onclick=()=>{
-  night=!night;
-  document.documentElement.classList.toggle('dark',night);
-  byId('theme').textContent=night?'☼':'☾';
-  byId('theme').setAttribute('aria-label',night?'Switch to day mode':'Switch to night mode');
-  updateLighting();
-};
+const clockFormat=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',timeZoneName:'short'});
+function stamp(){byId('clock').textContent='Cambridge · '+clockFormat.format(new Date())}
+stamp();setInterval(stamp,15000);
 function buildWorld(T){
  const canvas=byId('globe'), box=byId('scene'), tags=[...box.querySelectorAll(':scope > a')];
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
@@ -133,13 +118,52 @@ function buildWorld(T){
    const p=new T.Group();scene.add(p);p.position.set(x,y,z);clouds.push([p,x]);
    for(let j=-2;j<=2;j++) orb(p,cloudMat,j*.24*s,0,0,.33*s,(.31-.072*Math.abs(j))*s,.25*s);
  }
- const moon=mesh(scene,new T.SphereGeometry(.33,32,20),new T.MeshBasicMaterial({color:0xffe5a2}),-2.17,2.55,-1);
- updateLighting=()=>{
-   sun.intensity=night?1.05:2.25;sun.color.set(night?0x9eb6ff:0xffebc7);
-   hemi.intensity=night?.83:1.95;hemi.color.set(night?0x8296ee:0xfffaff);
-   glass.color.set(night?0xffcd61:slate);moon.material.color.set(night?0xfff5cc:0xffcf56);
-   cloudMat.color.set(night?0x909bd1:0xffffff);draw();
- };
+ // Greenwich is the clock tower meridian. UTC sets the physical hour angle.
+ // Daylight saving affects only the civil clock, never the position of the Sun.
+ const london=clockFormat;
+ const solar={value:new T.Vector3()},greenwich=-.72;
+ let lastTime=-1,subsolar=0,declination=0,offset=0,spin=0;
+ function ephemeris(now){
+   if(Math.floor(now/1000)===lastTime)return;
+   lastTime=Math.floor(now/1000);
+   const date=new Date(now),year=date.getUTCFullYear(),hour=(now%86400000)/3600000;
+   const days=(Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000;
+   const g=2*PI*((now-Date.UTC(year,0,1))/86400000-.5)/days;
+   const correction=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+   declination=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+   subsolar=greenwich+PI*(12-hour-correction/60)/12;
+   const label='Cambridge · '+london.format(date);
+   if(byId('clock').textContent!==label)byId('clock').textContent=label;
+ }
+ function lightWorld(){
+   ephemeris(Date.now());
+   if(!active)world.rotation.set(0,offset-PI/2-subsolar,0);
+   solar.value.copy(point(subsolar,declination)).applyQuaternion(world.quaternion);
+   sun.position.copy(solar.value).multiplyScalar(8);
+ }
+ // Shade the hemisphere per fragment, including opposite windows on one building.
+ function installTerminator(){
+   hemi.intensity=1.85;sun.intensity=1.7;
+   const done=new Set();
+   world.traverse(obj=>{
+     const mat=obj.material;
+     if(!mat||done.has(mat)||obj===gem||mat.transparent)return;
+     done.add(mat);
+     const windowPane=mat===glass;
+     mat.customProgramCacheKey=()=>windowPane?'pane':'earth';
+     mat.onBeforeCompile=shader=>{
+       shader.uniforms.sunward=solar;
+       shader.vertexShader='varying vec3 planetPosition;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nplanetPosition=(modelMatrix*vec4(transformed,1.)).xyz;');
+       shader.fragmentShader='varying vec3 planetPosition; uniform vec3 sunward;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+         float cosine=dot(normalize(planetPosition),sunward);
+         float day=smoothstep(-.12,.12,cosine);
+         ${windowPane?'outgoingLight=mix(vec3(1.,.52,.12),outgoingLight,day);':
+         'outgoingLight*=mix(vec3(.094,.14,.32),vec3(1.04,.98,.91),day);outgoingLight+=vec3(.087,.018,.006)*(1.-smoothstep(0.,.14,abs(cosine)));'}
+         #include <opaque_fragment>`);
+     };
+   });
+   walker.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.onBeforeCompile=()=>{};o.material.customProgramCacheKey=()=>'walker'}});
+ }
  // Use unit vectors for routes, so crossing the map seam or poles is continuous.
  const V=T.Vector3,Q=T.Quaternion,up=new V(0,1,0),right=new V(1,0,0);
  function point(lon,lat){return new V(Math.sin(lon)*Math.cos(lat),Math.sin(lat),Math.cos(lon)*Math.cos(lat))}
@@ -167,7 +191,15 @@ function buildWorld(T){
  cyl(body,0xf14325,0,.49,.04,.155,.155,.024);
  orb(body,0xffcf54,0,.59,0,.048);
  const shadow=orb(walker,new T.MeshBasicMaterial({color:0x10243c,transparent:true,opacity:.24}),0,.004,0,.156,.009,.115);
- const raft=block(walker,0xe0853e,0,-.01,0,.33,.054,.46);
+ const raft=new T.Group();walker.add(raft);
+ block(raft,wood,0,0,0,.31,.054,.51);
+ const oars=[];
+ for(const side of [-1,1]){
+   block(raft,cream,.15*side,.035,0,.026,.056,.52);
+   const oar=new T.Group();raft.add(oar);oars.push(oar);
+   block(oar,wood,.245*side,0,0,.36,.019,.019);
+   block(oar,cream,.405*side,0,0,.12,.024,.062);
+ }
  const obstacles=[college,dome,...houses].map((obj,i)=>({v:obj.position.clone().normalize(),r:i===0?.315:i===1?.222:.152}));
  const free=v=>obstacles.every(o=>v.distanceToSquared(o.v)>o.r*o.r);
  // A small geodesic navigation graph keeps automatic journeys clear of buildings.
@@ -201,13 +233,13 @@ function buildWorld(T){
  const places=[
    [college,1.63,'About','#about',-.72,.655],
    [dome,1.55,'Publications','#publications',.88,.61],
-   [balloon,.62,'Autopilot','/research-autopilot/',.08,1.27],
-   [houses[0],.78,'News','#news',-1.26,.35],
+   [balloon,.62,'News','#news',.08,1.27],
+   [houses[0],.78,'Contact','#about',-1.26,.35],
    [houses[2],.78,'CV','/files/Yunbo_Long_CV27.pdf',1.24,.35],
    [houses[4],.78,'Experience','#experience',-1.87,.55],
    [houses[5],.78,'Awards','#awards',2.6,.48],
    [houses[6],.78,'Service','#service',3.6,.36],
-   [houses[3],.78,'Contact','#about',1.63,.76]
+
  ].map(([obj,height,name,url,x,y],i)=>{
    const tag=tags[i]||document.createElement('a');
    tag.textContent=name;tag.href=url;box.append(tag);
@@ -219,6 +251,7 @@ function buildWorld(T){
  });
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const keys=new Set(),anchor=point(0,1.07);
+ let cameraSpeed=0;
  let dirty=true,active=false,ride=false,trainAngle=0,journey=[],goal=null,near=null,drag=null,pace=0,zoom=1;
  const train=new T.Group();world.add(train);
  const track=mesh(world,new T.TorusGeometry(R*Math.cos(.43),.019,6,112),slate,0,-R*Math.sin(.43),0);track.rotation.x=PI/2;
@@ -238,22 +271,55 @@ function buildWorld(T){
    });
  }
  const gem=ground(-2.55,.23);mesh(gem,new T.OctahedronGeometry(.125),new T.MeshBasicMaterial({color:0xffc14e}),0,.13,0);
+ const bottle=ground(-.87,-.24,.055),fox=ground(1.82,.37,.02);
+ bottle.rotation.z+=.48;
+ cyl(bottle,0x26d5b7,0,.075,0,.061,.061,.17);cyl(bottle,cream,0,.18,0,.027,.029,.062);block(bottle,stone,0,.08,.059,.068,.08,.01);
+ orb(fox,red,0,.095,0,.095,.107,.15);orb(fox,red,0,.19,.096,.123,.10,.105);
+ for(const i of [-1,1]){cyl(fox,red,i*.068,.273,.08,0,.05,.124,4);orb(fox,slate,i*.05,.21,.184,.015)}
+ orb(fox,cream,0,.168,.175,.073,.05,.062);orb(fox,slate,0,.18,.237,.017);
+ const tail=orb(fox,red,.08,.11,-.123,.07,.15,.07);tail.rotation.z=-.48;
+ let rideArc=0,velocityX=0,velocityY=0,footOrigin=null,farSide=false,circuit=false,oracleIndex=0;
+ const discovery=byId('discovery');
+ function discover(msg,again=false){
+   discovery.hidden=false;byId('message').innerHTML=msg;byId('again').hidden=!again;
+ }
+ function oracle(){
+   const thoughts=['What would your agent forget if you cleared its memory?','If you gave the model one more reasoning step, what would change?','Can two agents agree and still both be wrong?','Which part of the result survives a change of seed?'];
+   discover(thoughts[oracleIndex++%thoughts.length],true);
+ }
+ byId('dismiss').onclick=()=>{discovery.hidden=true;canvas.focus()};
+ byId('again').onclick=oracle;
+ function findSecret(obj){
+   const secret=obj===gem?oracle:obj===fox?()=>discover('You found the Cambridge fox. It knows the shortest route through the colleges.'):()=>discover('A message from the Cam. <a href="mailto:yl892@cam.ac.uk">Write back to Yunbo ↗</a>');
+   go({name:obj===gem?'the amber stone':obj===fox?'the fox':'the drifting bottle',stop:obj.position.clone().normalize(),secret});
+ }
+ function homeView(){
+   showMenu(false);
+   const toward=new V(0,Math.sin(1.07),Math.cos(1.07));
+   world.quaternion.setFromUnitVectors(posNow,toward);
+   dirty=true;canvas.focus({preventScroll:true});
+ }
+ byId('resetView').onclick=homeView;
  function status(s){if(byId('progress').textContent!==s)byId('progress').textContent=s}
  function showMenu(on){menu.hidden=!on;byId('places').setAttribute('aria-expanded',String(on))}
  function start(){
    if(active)return;
+   // Spawn on the visible face if the home path has rotated behind the globe.
+   if(posNow.clone().applyQuaternion(world.quaternion).z<.24){
+     posNow.copy(nearest(point(0,.6).applyQuaternion(world.quaternion.clone().invert())).v);
+   }
    dirty=true;active=true;planet.classList.add('walking');document.body.style.overflow='hidden';
    byId('walkbar').hidden=byId('walkfoot').hidden=false;
-   byId('light').textContent=night?'Day':'Night';canvas.focus({preventScroll:true});resize();
+   spin=0;footOrigin=posNow.clone();farSide=false;canvas.focus({preventScroll:true});resize();
  }
  function stopRide(){dirty=true;ride=false;byId('ride').textContent='Ride train'}
- function cancel(){dirty=true;dx=dy=0;journey=[];goal=null;stopRide();showMenu(false);status('')}
+ function cancel(){discovery.hidden=true;velocityX=velocityY=0;dirty=true;dx=dy=0;journey=[];goal=null;stopRide();showMenu(false);status('')}
  function leave(){
    if(reader.open)closePage();
    cancel();keys.clear();active=false;dirty=true;drag=null;
    byId('walkbar').hidden=byId('walkfoot').hidden=true;
    planet.classList.remove('walking');document.body.style.overflow='';
-   world.quaternion.identity();posNow.copy(point(-.285,.735));figure.rotation.y=0;zoom=1;
+   offset=spin=0;world.quaternion.identity();posNow.copy(point(-.285,.735));figure.rotation.y=0;zoom=1;
    resize();window.scrollTo({top:0,behavior:'instant'});
  }
  function go(item){
@@ -263,10 +329,9 @@ function buildWorld(T){
  byId('explore').onclick=e=>{e.preventDefault();start()};
  byId('leave').onclick=leave;
  byId('places').onclick=()=>showMenu(menu.hidden);
- byId('light').onclick=()=>{byId('theme').click();byId('light').textContent=night?'Day':'Night';canvas.focus()};
  byId('ride').onclick=()=>{
    if(ride){stopRide();status('');return}
-   cancel();keys.clear();ride=true;trainAngle=Math.atan2(posNow.x,posNow.z);
+   cancel();keys.clear();rideArc=0;ride=true;trainAngle=Math.atan2(posNow.x,posNow.z);
    byId('ride').textContent='Hop off';status('Cambridge orbital railway');canvas.focus();
  };
  // Move the real section into the reader and restore it on close. Filters keep their state.
@@ -274,7 +339,7 @@ function buildWorld(T){
  const sky=byId('sky');
  function constellation(){
    const papers=[...document.querySelectorAll('#publications .publication-card')];
-   const coords=papers.map((p,i)=>[20+i*37,70+Math.sin(i*4.4)*40]);
+   const coords=papers.map((p,i)=>[20+i*560/Math.max(1,papers.length-1),70+Math.sin(i*4.4)*40]);
    sky.innerHTML='<svg viewBox="0 0 600 140" aria-label="Publication constellation"><polyline fill="none" stroke="#78afc6" points="'+coords.join(' ')+'"/>'+coords.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="6" tabindex="0" role="button"/>').join('')+'</svg><button></button>';
    const stars=[...sky.querySelectorAll('circle')],label=sky.querySelector('button');
    function highlight(i){
@@ -290,7 +355,7 @@ function buildWorld(T){
    });highlight(0);
  }
  function read(place){
-   if(!place)return;
+   if(!place)return;discovery.hidden=true;
    if(!place.url.startsWith('#')){location.assign(place.url);return}
    keys.clear();showMenu(false);
    const section=document.querySelector(place.url);slot=document.createComment('section');section.before(slot);
@@ -308,13 +373,14 @@ function buildWorld(T){
  openButton.onclick=()=>read(near);
  const ray=new T.Raycaster(),sphere=new T.Sphere(new V(),R);
  function pick(e){
+   if(ride){stopRide();status('');return}
    const r=canvas.getBoundingClientRect();
    ray.setFromCamera(new T.Vector2((e.clientX-r.left)*2/r.width-1,1-2*(e.clientY-r.top)/r.height),cam);
    const hit=ray.intersectObject(world,true)[0];
    for(let obj=hit?.object;obj;obj=obj.parent){
      if(obj.userData.place)return go(obj.userData.place);
      if(obj===train)return byId('ride').click();
-     if(obj===gem){byId('theme').click();byId('light').textContent=night?'Day':'Night';return}
+     if(obj===gem||obj===bottle||obj===fox)return findSecret(obj)
    }
    const dest=ray.ray.intersectSphere(sphere,new V());
    if(!dest)return;
@@ -325,7 +391,7 @@ function buildWorld(T){
    if(reader.open||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select,[contenteditable]'))return;
    const k=e.key.toLowerCase();
    if(!active&&(planet.getBoundingClientRect().bottom<innerHeight*.5||e.target.closest('main')))return;
-   if(k==='escape'&&active){if(!menu.hidden)showMenu(false);else if(ride||journey.length)cancel();else leave();return}
+   if(k==='escape'&&active){if(!discovery.hidden)discovery.hidden=true;else if(!menu.hidden)showMenu(false);else if(ride||journey.length)cancel();else leave();return}
    if(Object.hasOwn(directions,k)){
      e.preventDefault();start();cancel();
      if(!keys.has(k)){const [a,b]=directions[k];dx+=a*6;dy+=b*6}
@@ -338,7 +404,7 @@ function buildWorld(T){
  window.addEventListener('blur',()=>{keys.clear();drag=null});
  let dx=0,dy=0;
  canvas.onpointerdown=e=>{
-   if(e.button!==0)return;canvas.setPointerCapture(e.pointerId);
+   if(e.button!==0)return;spin=0;velocityX=velocityY=0;canvas.setPointerCapture(e.pointerId);
    drag={x:e.clientX,y:e.clientY,moved:false};
  };
  canvas.onpointermove=e=>{
@@ -346,8 +412,11 @@ function buildWorld(T){
    const x=e.clientX-drag.x,y=e.clientY-drag.y;
    if(!drag.moved&&Math.hypot(x,y)<5)return;
    drag={x:e.clientX,y:e.clientY,moved:true};
-   dirty=true;if(active){cancel();dx-=x;dy+=y}
-   else world.rotation.y+=x*5/box.clientWidth;
+   dirty=true;
+   if(active){
+     if(journey.length||ride||!menu.hidden)cancel();
+     dx-=x;dy+=y;velocityX=-x;velocityY=y;
+   }else{offset+=x*5/box.clientWidth;spin=reduced?0:T.MathUtils.clamp(x*55/box.clientWidth,-2.3,2.3)}
  };
  canvas.onpointerup=e=>{if(drag&&!drag.moved)pick(e);drag=null};
  canvas.onlostpointercapture=()=>{drag=null};
@@ -362,16 +431,24 @@ function buildWorld(T){
  }
  function step(dt){
    const was=posNow.clone();
+   if(!active&&!drag){offset+=spin*dt;spin*=Math.exp(-5*dt)}
+   if(active&&!drag&&!reduced&&!keys.size&&!journey.length&&!ride){
+     dx+=velocityX*dt*22;dy+=velocityY*dt*22;
+     velocityX*=Math.exp(-10*dt);velocityY*=Math.exp(-10*dt);
+   }
    let x=0,y=0;
    for(const key of keys){x+=directions[key][0];y+=directions[key][1]}
    const scale=dt*.83/Math.max(1,Math.hypot(x,y));
-   if(ride)posNow.copy(point(trainAngle,-.43));
+   if(ride){
+     posNow.copy(point(trainAngle,-.43));rideArc+=dt*.58;
+     if(rideArc>=2*PI){stopRide();go(places.find(p=>p.name==='Experience'))}
+   }
    else if(x||y||dx||dy){
      const pixels=Math.min(box.clientWidth,box.clientHeight);
      move(x*scale+T.MathUtils.clamp(dx*2/pixels,-.09,.09),y*scale+T.MathUtils.clamp(dy*2/pixels,-.09,.09));
    }else if(journey.length){
      const target=journey[0],dist=posNow.angleTo(target);
-     if(dist<=dt*1.03){posNow.copy(journey.shift());if(!journey.length){near=goal;goal=null;status('')}}
+     if(dist<=dt*1.03){posNow.copy(journey.shift());if(!journey.length){near=goal;goal=null;status('');if(near?.secret)near.secret()}}
      else posNow.lerp(target,dt*1.03/dist).normalize();
    }
    dx=dy=0;
@@ -379,24 +456,35 @@ function buildWorld(T){
    if(active){
      const current=posNow.clone().applyQuaternion(world.quaternion);
      const q=new Q().setFromUnitVectors(current,anchor).multiply(world.quaternion);
-     world.quaternion.slerp(q,reduced?1:1-Math.exp(-dt*12));
-     zoom+=((ride?1.46:1.57)-zoom)*(reduced?1:1-Math.exp(-dt*7));
+     cameraSpeed+=(Math.min(distance/Math.max(dt,.001),1)-cameraSpeed)*(1-Math.exp(-dt*6));
+     world.quaternion.slerp(q,reduced?1:1-Math.exp(-dt*(10+cameraSpeed*4)));
+     zoom+=((ride?1.29:(1.57-(reduced?0:.115*cameraSpeed)))-zoom)*(reduced?1:1-Math.exp(-dt*7));
    }
    if(distance>1e-6){
      const yaw=Math.atan2(delta.x,-delta.y);
      figure.rotation.y+=Math.atan2(Math.sin(yaw-figure.rotation.y),Math.cos(yaw-figure.rotation.y))*Math.min(1,dt*18);
    }
-   const walk=distance>1e-6&&!ride;
-   if(walk){pace+=distance*15;dirty=true;}
+   const walk=distance>1e-6&&!ride&&!raft.visible;
+   if(active&&!ride&&distance>1e-6&&!circuit&&footOrigin){
+     const arc=posNow.angleTo(footOrigin);
+     if(arc>2.7)farSide=true;
+     if(farSide&&arc<.23){circuit=true;discover('Around the world on foot. You made it back to your starting point!')}
+   }
+   if(distance>1e-6){pace+=distance*15;dirty=true;}
    const stride=walk?Math.sin(pace):0;
    legs.forEach((leg,i)=>{leg.rotation.x=(i?1:-1)*stride*.7;arms[i].rotation.x=-leg.rotation.x*.85});
    body.position.y=.024*Math.abs(stride);
+   body.rotation.x=walk?.09:0;
+   body.rotation.z=.028*stride;
    const n=posNow.clone().applyQuaternion(world.quaternion);
    const axis=right.clone().addScaledVector(n,-n.x).normalize();
    walker.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(axis,n,axis.clone().cross(n))).premultiply(world.quaternion.clone().invert());
    const b=posNow.clone().multiplyScalar(R).sub(bridge.position).applyQuaternion(bridge.quaternion.clone().invert());
    const onBridge=Math.abs(b.x)<.63&&Math.abs(b.z)<.205;
    raft.visible=!ride&&!onBridge&&(Math.abs(river(posNow.x,posNow.y,posNow.z))<.145||posNow.y<-.24+.13*Math.sin(posNow.x*7+posNow.z));
+   if(raft.visible){
+     oars.forEach((o,i)=>{o.rotation.y=(i?1:-1)*Math.sin(pace*.4)*.55;o.rotation.z=(i?1:-1)*(.12*Math.cos(pace*.4)-.09)});
+     raft.rotation.y=figure.rotation.y;raft.position.y=-.013+.008*Math.sin(pace)}
    const lift=ride?.26:onBridge?Math.max(.04,.19-.28*b.x*b.x):raft.visible?.044:.012;
    walker.position.copy(posNow).multiplyScalar(R+lift);
    shadow.visible=!ride;
@@ -404,10 +492,11 @@ function buildWorld(T){
    if(active){
      near=ride||journey.length?null:places.filter(p=>p.stop.distanceTo(posNow)<.176).sort((a,b)=>a.stop.distanceTo(posNow)-b.stop.distanceTo(posNow))[0];
      openButton.hidden=!near;
-     if(near)openButton.textContent='Open '+near.name+'  ↗  ·  Enter';
+     if(near&&openButton.dataset.place!==near.name){openButton.dataset.place=near.name;openButton.textContent='Open '+near.name+'  ↗  ·  Enter'}
    }
  }
  function draw(){
+   lightWorld();
    trail.forEach((dot,i)=>{
      dot.visible=active&&i<journey.length;
      if(dot.visible)dot.position.copy(journey[i]).multiplyScalar(R+.04);
@@ -421,7 +510,7 @@ function buildWorld(T){
      let x=(v.x+1)*w/2,y=(1-v.y)*h/2;
      if(!active&&i===2&&w<530)y=.087*h;
      const tag=p.tag;
-     tag.hidden=active?(front<.24||x<12||x>w-12||y<94||y>h-100):(i>2||front<-.7);
+     tag.hidden=active?(front<.24||x<12||x>w-12||y<94||y>h-100):(front<.36||used.length>=3);
      if(tag.hidden)continue;
      x=T.MathUtils.clamp(x,55,w-55);y=Math.max(active?104:.087*h,y);
      for(let k=0;k<4&&used.some(([a,b])=>Math.abs(a-x)<(w<530?91:108)&&Math.abs(b-y)<42);k++)y+=42;
@@ -435,7 +524,7 @@ function buildWorld(T){
    renderer.setSize(w,h,false);draw();
  }
  new ResizeObserver(resize).observe(box);
- rail();step(0);resize();updateLighting();
+ installTerminator();rail();step(0);resize();
  // One brief arrival per session. Movement or scrolling immediately takes priority.
  try{
    if(!reduced&&!location.hash&&!sessionStorage.getItem('cam-arrived')){
@@ -451,7 +540,7 @@ function buildWorld(T){
    if(t-last<(active?15:42))return;
    const dt=Math.min(.08,(t-last)/1000);last=t;
    if(reader.open||box.getBoundingClientRect().bottom<0)return;
-   if(reduced&&!ride&&!drag&&!journey.length&&!keys.size&&!dx&&!dy&&!dirty)return;
+   if(reduced&&!ride&&!drag&&!journey.length&&!keys.size&&!dx&&!dy&&!dirty&&Math.floor(Date.now()/1000)===lastTime)return;
    dirty=false;
    if(!reduced||ride){
      trainAngle+=dt*(ride?.58:.095);rail();
@@ -464,5 +553,5 @@ function buildWorld(T){
 }
 try{buildWorld(window.THREE)}catch(err){
  console.warn(err);byId('scene').hidden=true;document.querySelector('.hint').hidden=true;
- document.querySelector('.intro').style.width='100%';byId('explore').textContent='Academic profile ↓';
+ document.querySelector('.intro').style.width='100%';byId('explore').textContent='About me ↓';document.querySelector('.secondary').hidden=true;
 }

@@ -8,11 +8,11 @@ redirect_from:
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yunbo Long · University of Cambridge</title>
 <meta name="description" content="Yunbo Long, PhD candidate at Cambridge. Research on autonomous agents, recursive reasoning and generative models.">
-<link rel="stylesheet" href="/assets/folio.css?v=walk2"></head>
+<link rel="stylesheet" href="/assets/folio.css?v=solar"></head>
 <body>
 <header><nav><a class="logo" href="#planet"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="20" cy="20" r="13"/><ellipse cx="20" cy="20" rx="20" ry="5" transform="rotate(-30 20 20)"/><circle cx="32" cy="5" r="2" fill="currentColor"/></svg>Yunbo Long</a>
-<a href="#about">About</a><a href="#publications">Publications</a><a href="/research-autopilot/">Research Autopilot ↗︎</a><a href="/files/Yunbo_Long_CV27.pdf">CV ↗︎</a>
-<button id="theme" aria-label="Switch to night mode">☾</button></nav></header>
+<a href="#about">About</a><a href="#publications">Publications</a><a href="#news">News</a><a href="/files/Yunbo_Long_CV27.pdf">CV ↗︎</a>
+<time id="clock" title="Local time in Cambridge"></time></nav></header>
 <section id="planet">
 <div class="hero"><div class="intro"><div class="eyebrow"><span></span> Cambridge, UK</div>
 <h1>Yunbo <i>Long</i></h1>
@@ -20,12 +20,13 @@ redirect_from:
 <p>I study how AI agents learn from experience, reason together and improve their own decisions.</p>
 <a class="primary" id="explore" href="#about">Walk around &nbsp; →</a><a class="secondary" href="#about">Academic profile ↓</a></div>
 <div id="scene"><canvas id="globe" aria-label="Interactive Cambridge planet. Use WASD or arrow keys to walk. Enter opens a nearby place. Escape returns." tabindex="0"></canvas>
-<a href="#about">About</a><a href="#publications">Publications</a><a href="/research-autopilot/">Autopilot ↗︎</a>
+<a href="#about">About</a><a href="#publications">Publications</a><a href="#news">News</a>
 </div></div>
 <div class="hint">W A S D &nbsp; · &nbsp; Drag to explore &nbsp; · &nbsp; Click a place to walk there</div>
-<div id="walkbar" hidden><button id="leave">← Home</button><button id="places" aria-expanded="false">Places ▾</button><button id="ride">Ride train</button><button id="light">Night</button></div>
+<div id="walkbar" hidden><button id="leave">← Home</button><button id="places" aria-expanded="false">Places ▾</button><button id="ride">Ride train</button><button id="resetView">Recenter</button></div>
 <div id="destinations" hidden></div>
 <div id="walkfoot" hidden><div id="progress" role="status"></div><button id="enterPlace" hidden></button><small>WASD or drag to walk · Tap the ground to move · Esc to exit</small></div>
+<aside id="discovery" hidden><button id="dismiss" aria-label="Dismiss">×</button><div id="message" role="status"></div><button id="again">Another thought</button></aside>
 <dialog id="reader" aria-label="Academic profile"><div class="readerbar"><button id="closeReader">← Back to planet</button><a id="fullPage">Full page ↗</a></div><div id="sky" hidden></div><div id="article"></div></dialog>
 </section>
 <main><section id="about">
@@ -34,115 +35,126 @@ redirect_from:
 <div class="sub">Department of Engineering · University of Cambridge</div>
 <p>I’m a PhD candidate at the University of Cambridge, supervised by <a href="https://uk.linkedin.com/in/alexandra-brintrup-1684171">Prof. Alexandra Brintrup</a>. I previously completed my MPhil at <a href="https://supplychaindatahub.org/">SCAIL</a>.</p>
 <p>My research spans <b>autonomous agents</b>, <b>recursive reasoning</b> and <b>generative models</b>. I study how agents negotiate, share knowledge and learn from their own outputs.</p>
-<p>In October 2026, I launched <a href="/research-autopilot/">Research Autopilot</a> to help researchers work with AI agents from the first idea through experiments and publication.</p>
+
 <div class="links"><a href="mailto:yl892@cam.ac.uk">Email</a><a href="https://scholar.google.com/citations?user=OL_fj-YAAAAJ&amp;hl=en">Google Scholar</a><a href="https://github.com/Yunbo-max">GitHub</a><a href="https://www.linkedin.com/in/yunbo-long-ab192a1b7/">LinkedIn</a></div></section>
 <section id="news"><h2>News</h2><section class="profile-list-section profile-list-section--news" aria-label="Latest news"><ul class="profile-list">
-<li class="profile-list__item"><time class="profile-list__date" datetime="2026-12">Dec 2026</time><span>Our paper on occupancy-budgeted Wasserstein robust MDPs was accepted for an <b>oral presentation at AAAI 2027</b>! 🎉</span></li>
+<li class="profile-list__item"><time class="profile-list__date" datetime="2026-12">Dec 2026</time><span>Our paper on occupancy-budgeted Wasserstein robust MDPs was accepted for an <b>oral presentation at AAAI 2027</b>! 🎤</span></li>
 <li class="profile-list__item"><time class="profile-list__date" datetime="2026-12">Dec 2026</time><span><a href="https://arxiv.org/abs/2605.22721">Self-Evolving Multi-Agent Systems via Decentralized Memory</a> was accepted at <b>ICLR 2027</b>! 🎉</span></li>
-  <li class="profile-list__item"><time class="profile-list__date" datetime="2026-08">Aug 2026</time><span class="profile-list__content"><span class="profile-list__title">EmoDistill accepted to EMNLP 2026 LLM Agents Track</span></span></li>
-  <li class="profile-list__item"><time class="profile-list__date" datetime="2026-08">Aug 2026</time><span class="profile-list__content"><span class="profile-list__title">VeriTrace accepted to EMNLP 2026 LLM Agents Track</span></span></li>
-  <li class="profile-list__item"><time class="profile-list__date" datetime="2026-04">Apr 2026</time><span class="profile-list__content"><span class="profile-list__title">EmoMAS accepted to ACL 2026 LLM Agents Track</span></span></li>
-  <li class="profile-list__item"><time class="profile-list__date" datetime="2025-12">Dec 2025</time><span class="profile-list__content"><span class="profile-list__title">EmoDebt accepted to AAMAS 2026 Main Track</span></span></li>
-  <li class="profile-list__item"><time class="profile-list__date" datetime="2025-11">Nov 2025</time><span class="profile-list__content"><span class="profile-list__title">Topological Federated Clustering accepted to AAAI 2026 Main Track</span></span></li>
-  <li class="profile-list__item"><time class="profile-list__date" datetime="2025-11">Nov 2025</time><span class="profile-list__content"><span class="profile-list__title">EQ-Negotiator accepted to NeurIPS2025@PersonaLLM</span></span></li>
-  <li class="profile-list__item"><time class="profile-list__date" datetime="2025-06">Jun 2025</time><span class="profile-list__content"><span class="profile-list__title">HyDRO+ published in Expert Systems with Applications</span></span></li>
-  <li class="profile-list__item"><time class="profile-list__date" datetime="2025-03">Mar 2025</time><span class="profile-list__content"><span class="profile-list__title">Evaluating Inter-Column Logical Relationships accepted to ICLR2025@SynData</span></span></li>
+  <li class="profile-list__item"><time class="profile-list__date" datetime="2026-08">Aug 2026</time><span><a href="https://arxiv.org/abs/2605.26785">EmoDistill</a> was accepted <b>at EMNLP 2026 (LLM Agents Track)</b>! 🎉</span></li>
+  <li class="profile-list__item"><time class="profile-list__date" datetime="2026-08">Aug 2026</time><span><a href="https://arxiv.org/abs/2605.26081">VeriTrace</a> was accepted <b>at EMNLP 2026 (LLM Agents Track)</b>! 🎉</span></li>
+  <li class="profile-list__item"><time class="profile-list__date" datetime="2026-04">Apr 2026</time><span><a href="https://arxiv.org/abs/2604.07003">EmoMAS</a> was accepted <b>for an oral presentation at ACL 2026 (LLM Agents Track)</b>! 🎤</span></li>
+  <li class="profile-list__item"><time class="profile-list__date" datetime="2025-12">Dec 2025</time><span><a href="https://arxiv.org/abs/2503.21080">EmoDebt</a> was accepted <b>for an oral presentation at AAMAS 2026 (Main Track)</b>! 🎤</span></li>
+  <li class="profile-list__item"><time class="profile-list__date" datetime="2025-11">Nov 2025</time><span><a href="https://arxiv.org/abs/2512.00849">Topological Federated Clustering</a> was accepted <b>at AAAI 2026 (Main Track)</b>! 🎉</span></li>
+  <li class="profile-list__item"><time class="profile-list__date" datetime="2025-11">Nov 2025</time><span><a href="https://arxiv.org/abs/2511.03370">EQ-Negotiator</a> was accepted <b>at the PersonaLLM workshop at NeurIPS 2025</b>! 🎉</span></li>
+  <li class="profile-list__item"><time class="profile-list__date" datetime="2025-06">Jun 2025</time><span><a href="https://arxiv.org/abs/2503.12156">HyDRO+</a> was accepted <b>for publication in Expert Systems with Applications</b>! 📖</span></li>
+  <li class="profile-list__item"><time class="profile-list__date" datetime="2025-03">Mar 2025</time><span><a href="https://arxiv.org/abs/2502.04055">Evaluating Inter-Column Logical Relationships</a> was accepted <b>at the SynData workshop at ICLR 2025</b>! 🎉</span></li>
 </ul></section>
 </section>
-<section id="selected"><div class="row"><h2>Selected publications</h2><div><button id="prev" aria-label="Previous paper">←</button> <button id="next" aria-label="Next paper">→</button></div></div><div id="feature" aria-live="polite"></div></section>
-<section id="publications"><h2>Publications</h2><div class="pub-button-container">
-  <button class="pub-button pub-button--all active" type="button" data-filter="all" aria-pressed="true">All</button>
-  <button class="pub-button pub-button--llm-agents" type="button" data-filter="llm-agents" aria-pressed="false">LLM Agents</button>
-  <button class="pub-button pub-button--rl-agents" type="button" data-filter="rl-agents" aria-pressed="false">RL Agents</button>
-  <button class="pub-button pub-button--vlm" type="button" data-filter="vlm" aria-pressed="false">VLM</button>
-  <button class="pub-button pub-button--data-generation" type="button" data-filter="data-generation" aria-pressed="false">Data Generation</button>
-  <button class="pub-button pub-button--graph-learning" type="button" data-filter="graph-learning" aria-pressed="false">Graph Learning</button>
-  <span class="pub-legend-group" role="group" aria-label="Publication distinction filters">
-    <button class="pub-legend" type="button" data-filter="first" aria-pressed="false" title="Show first- or core-author papers"><span class="pub-legend__swatch" aria-hidden="true"></span>First / Core</button>
-  </span>
+
+<section id="publications"><h2>Publications</h2><div class="pub-button-container"><button type="button" data-filter="all" aria-pressed="true">All</button>
+<button type="button" data-filter="post-training" aria-pressed="false">LLM Post-training</button>
+<button type="button" data-filter="llm-agents" aria-pressed="false">LLM Agents</button>
+<button type="button" data-filter="foundation" aria-pressed="false">Foundation Models</button>
+<button type="button" data-filter="graph-learning" aria-pressed="false">Graph Learning</button>
+<button type="button" data-filter="ml" aria-pressed="false">Machine Learning</button>
+<button type="button" data-filter="trust" aria-pressed="false">Trustworthy AI</button>
+<button type="button" data-filter="social" aria-pressed="false">AI for Social Science</button>
 </div>
-
-<div class="publication-card first-author" data-topics="llm-agents rl-agents" data-date="2026-08-01"><div class="publication-card__layout">
-  <img src="/images/publications/main/emodistill.webp" alt="EmoDistill overview" width="200" height="120" fetchpriority="high" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;">
-  <div><strong>EmoDistill</strong><br><i><span class="self-author">Yunbo Long</span>, Haolang Zhao, Lukas Beckenbauer, Liming Xu, Alexandra Brintrup</i><br>Offline emotion-skill distillation for adversarial negotiation agents.<div class="pub-meta-row"><span class="pub-venue">EMNLP 2026 · LLM Agents Track</span><span class="pub-links"><a href="https://arxiv.org/abs/2605.26785"><em>[arXiv]</em></a></span></div></div>
-</div></div>
-
-<div class="publication-card first-author" data-topics="llm-agents" data-date="2026-08-01"><div class="publication-card__layout">
-  <img src="/images/publications/main/veritrace.webp" alt="VeriTrace overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;">
-  <div><strong>VeriTrace</strong><br><i>Haolang Zhao<sup>*</sup>, <span class="self-author">Yunbo Long<sup>*</sup></span>, Lukas Beckenbauer, Alexandra Brintrup</i><br><span style="font-size:0.78rem;color:#777;">* Equal contribution.</span><br>Evolving cognitive graphs for reliable deep-research agents.<div class="pub-meta-row"><span class="pub-venue">EMNLP 2026 · LLM Agents Track</span><span class="pub-links"><a href="https://arxiv.org/abs/2605.26081"><em>[arXiv]</em></a></span></div></div>
-</div></div>
-
-<div class="publication-card first-author" data-topics="llm-agents rl-agents" data-date="2026-04-01"><div class="publication-card__layout">
-  <img src="/images/publications/main/emomas.webp" alt="EmoMAS overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;">
-  <div><strong>EmoMAS</strong><br><i><span class="self-author">Yunbo Long</span>, Yuhan Liu, Liming Xu</i><br>Bayesian orchestration for emotion-aware edge negotiation agents.<div class="pub-meta-row"><span class="pub-venue">ACL 2026 · LLM Agents Track</span><span class="pub-links"><a href="https://arxiv.org/abs/2604.07003"><em>[arXiv]</em></a></span></div></div>
-</div></div>
-
-<div class="publication-card first-author" data-topics="llm-agents" data-date="2025-12-01"><div class="publication-card__layout">
-  <img src="/images/publications/main/emodebt.webp" alt="EmoDebt overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;">
-  <div><strong>EmoDebt</strong><br><i><span class="self-author">Yunbo Long</span>, Yuhan Liu, Liming Xu, Alexandra Brintrup</i><br>Emotion-aware strategic reasoning for agent-to-agent debt recovery.<div class="pub-meta-row"><span class="pub-venue">AAMAS 2026 · Main Track</span><span class="pub-links"><a href="https://arxiv.org/abs/2503.21080"><em>[arXiv]</em></a></span></div></div>
-</div></div>
-
-<div class="publication-card first-author" data-topics="graph-learning" data-date="2025-11-01"><div class="publication-card__layout">
-  <img src="/images/publications/main/topofc.webp" alt="TopoFC overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;">
-  <div><strong>GFC</strong><br><i><span class="self-author">Yunbo Long<sup>*</sup></span>, Jiaquan Zhang<sup>*</sup>, Xi Chen, Alexandra Brintrup</i><br><span style="font-size:0.78rem;color:#777;">* Equal contribution.</span><br>One-shot private federated clustering with gravitational potential fields.<div class="pub-meta-row"><span class="pub-venue">AAAI 2026 · Main Track</span><span class="pub-links"><a href="https://arxiv.org/abs/2512.00849"><em>[arXiv]</em></a></span></div></div>
-</div></div>
-
-<div class="publication-card first-author" data-topics="data-generation" data-date="2026-04-22"><div class="publication-card__layout">
-  <img src="/images/publications/main/tablm.webp" alt="TabLM post-training overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;">
-  <div><strong>TabGRAA</strong><br><i><span class="self-author">Yunbo Long<sup>*</sup></span>, Tejumade Afonja<sup>*</sup>, Guangya Hao, Alexandra Brintrup, Mario Fritz</i><br><span style="font-size:0.78rem;color:#777;">* Equal contribution.</span><br>Iterative reward-guided post-training for tabular language models.<div class="pub-meta-row"><span class="pub-venue">arXiv 2026</span><span class="pub-links"><a href="https://arxiv.org/abs/2604.18966"><em>[arXiv]</em></a></span></div></div>
-</div></div>
-
-<div class="publication-card first-author" data-topics="llm-agents" data-date="2026-05-31"><div class="publication-card__layout">
-  <img src="/images/publications/main/helicase.webp" alt="Helicase architecture" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;">
-  <div><strong>Helicase</strong><br><i><span class="self-author">Yunbo Long</span>, Haolang Zhao, Ge Zheng, Alexandra Brintrup</i><br>Uncertainty-guided supply-chain knowledge graph construction with autonomous agents.<div class="pub-meta-row"><span class="pub-venue">arXiv 2026</span><span class="pub-links"><a href="https://arxiv.org/abs/2605.26835"><em>[arXiv]</em></a></span></div></div>
-</div></div>
-
-<div class="publication-card first-author" data-topics="llm-agents" data-date="2026-03-31"><div class="publication-card__layout">
-  <img src="/images/publications/main/aisupervisor.webp" alt="AI-Supervisor architecture" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;">
-  <div><strong>AI-Supervisor</strong><br><i><span class="self-author">Yunbo Long</span></i><br>Autonomous research supervision through a persistent research world model.<div class="pub-meta-row"><span class="pub-venue">arXiv 2026</span><span class="pub-links"><a href="https://arxiv.org/abs/2603.24402"><em>[arXiv]</em></a></span></div></div>
-</div></div>
-
-<div class="publication-card first-author" data-topics="data-generation" data-date="2026-05-31"><div class="publication-card__layout">
-  <img src="/images/publications/main/tabkg.webp" alt="TabKG overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;">
-  <div><strong>TabKG</strong><br><i><span class="self-author">Yunbo Long</span>, Ge Zheng, Liming Xu, Alexandra Brintrup</i><br>Logically consistent synthetic tables through LLM-driven knowledge graphs.<div class="pub-meta-row"><span class="pub-venue">arXiv 2026</span><span class="pub-links"><a href="https://arxiv.org/abs/2605.26823"><em>[arXiv]</em></a></span></div></div>
+<div class="publication-card first-author" data-topics="foundation" data-date="2026-12"><div class="publication-card__layout">
+ <a class="diagram" href="/images/publications/main/laland.webp" target="_blank" rel="noopener"><img src="/images/publications/main/laland.webp" alt="Solving One Problem with Another: Linear-Cost Diffusion for Long-Context Language Modeling" loading="lazy"></a>
+ <div><strong>Solving One Problem with Another: Linear-Cost Diffusion for Long-Context Language Modeling</strong><br><i>Jiaquan Zhang*, <span class="self-author">Yunbo Long</span>*, Pengze Li, Zihang Zeng, Xi Chen · * Equal contribution</i><br>LaLanD uses bidirectional RWKV-7 recurrence to denoise long sequences at linear cost.<div class="pub-meta-row"><span class="pub-venue">arXiv 2026</span><span class="pub-links"><a href="https://arxiv.org/abs/2612.05460">[arXiv]</a> <a href="https://arxiv.org/pdf/2612.05460">[PDF]</a></span></div></div>
 </div></div>
 
 <div class="publication-card" data-topics="llm-agents" data-date="2026-05-27"><div class="publication-card__layout">
-  <img src="/images/publications/main/selfevolving.webp" alt="Self-Evolving Multi-Agent Systems overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;">
+  <a class="diagram" href="/images/publications/main/selfevolving.webp" target="_blank" rel="noopener"><img src="/images/publications/main/selfevolving.webp" alt="Self-Evolving Multi-Agent Systems overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;"></a>
   <div><strong>Self-Evolving Multi-Agent Systems via Decentralized Memory</strong><br><i>Guangya Hao, <span class="self-author">Yunbo Long</span>, Zhuokai Zhao</i><br>Decentralized memory for self-evolving multi-agent systems.<div class="pub-meta-row"><span class="pub-venue">ICLR 2027</span><span class="pub-links"><a href="https://arxiv.org/abs/2605.22721"><em>[arXiv]</em></a></span></div></div>
 </div></div>
 
-<div class="publication-card" data-topics="vlm" data-date="2026-04-13"><div class="publication-card__layout">
-  <img src="/images/publications/main/visualsymbolic.webp" alt="Visual-to-symbolic inference overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;">
+<div class="publication-card" data-topics="social trust" data-date="2026-12"><div class="publication-card__layout">
+ <a class="diagram" href="/images/publications/main/shared.webp" target="_blank" rel="noopener"><img src="/images/publications/main/shared.webp" alt="Shared roots, national divides: Mapping the commercial data supply network for large language models" loading="lazy"></a>
+ <div><strong>Shared roots, national divides: Mapping the commercial data supply network for large language models</strong><br><i>Haolang Zhao, <span class="self-author">Yunbo Long</span>, Alexandra Brintrup</i><br>We trace shared dependence on data and labour suppliers across LLM developers.<div class="pub-meta-row"><span class="pub-venue">arXiv 2026</span><span class="pub-links"><a href="https://arxiv.org/abs/2612.15301">[arXiv]</a> <a href="https://arxiv.org/pdf/2612.15301">[PDF]</a></span></div></div>
+</div></div>
+
+<div class="publication-card first-author" data-topics="social graph-learning" data-date="2026-05-31"><div class="publication-card__layout">
+  <a class="diagram" href="/images/publications/main/tabkg.webp" target="_blank" rel="noopener"><img src="/images/publications/main/tabkg.webp" alt="TabKG overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;"></a>
+  <div><strong>Towards Supply Chain World Models: LLM-Driven Knowledge Graph Reasoning for Logically Consistent Synthetic Data Generation</strong><br><i><span class="self-author">Yunbo Long</span>, Liming Xu, Ge Zheng, Alexandra Brintrup</i><br>Logically consistent synthetic tables through LLM-driven knowledge graphs.<div class="pub-meta-row"><span class="pub-venue">International Journal of Production Research · 2026</span> <a href="https://doi.org/10.1080/00207543.2026.2778651">[DOI]</a><span class="pub-links"><a href="https://arxiv.org/abs/2605.26823"><em>[arXiv]</em></a></span></div></div>
+</div></div>
+
+<div class="publication-card first-author" data-topics="social graph-learning llm-agents" data-date="2026-05-31"><div class="publication-card__layout">
+  <a class="diagram" href="/images/publications/main/helicase.webp" target="_blank" rel="noopener"><img src="/images/publications/main/helicase.webp" alt="Helicase architecture" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;"></a>
+  <div><strong>Helicase</strong><br><i><span class="self-author">Yunbo Long</span>, Haolang Zhao, Ge Zheng, Alexandra Brintrup</i><br>Uncertainty-guided supply-chain knowledge graph construction with autonomous agents.<div class="pub-meta-row"><span class="pub-venue">arXiv 2026</span><span class="pub-links"><a href="https://arxiv.org/abs/2605.26835"><em>[arXiv]</em></a></span></div></div>
+</div></div>
+
+<div class="publication-card first-author" data-topics="post-training llm-agents" data-date="2026-08-01"><div class="publication-card__layout">
+  <a class="diagram" href="/images/publications/main/emodistill.webp" target="_blank" rel="noopener"><img src="/images/publications/main/emodistill.webp" alt="EmoDistill overview" width="200" height="120" fetchpriority="high" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;"></a>
+  <div><strong>EmoDistill</strong><br><i><span class="self-author">Yunbo Long</span>, Haolang Zhao, Lukas Beckenbauer, Liming Xu, Alexandra Brintrup</i><br>Offline emotion-skill distillation for adversarial negotiation agents.<div class="pub-meta-row"><span class="pub-venue">EMNLP 2026 · LLM Agents Track</span><span class="pub-links"><a href="https://arxiv.org/abs/2605.26785"><em>[arXiv]</em></a></span></div></div>
+</div></div>
+
+<div class="publication-card first-author" data-topics="llm-agents trust" data-date="2026-08-01"><div class="publication-card__layout">
+  <a class="diagram" href="/images/publications/main/veritrace.webp" target="_blank" rel="noopener"><img src="/images/publications/main/veritrace.webp" alt="VeriTrace overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;"></a>
+  <div><strong>VeriTrace</strong><br><i>Haolang Zhao<sup>*</sup>, <span class="self-author">Yunbo Long<sup>*</sup></span>, Lukas Beckenbauer, Alexandra Brintrup</i><br><span style="font-size:0.78rem;color:#777;">* Equal contribution.</span><br>Evolving cognitive graphs for reliable deep-research agents.<div class="pub-meta-row"><span class="pub-venue">EMNLP 2026 · LLM Agents Track</span><span class="pub-links"><a href="https://arxiv.org/abs/2605.26081"><em>[arXiv]</em></a></span></div></div>
+</div></div>
+
+<div class="publication-card first-author" data-topics="llm-agents" data-date="2026-04-01"><div class="publication-card__layout">
+  <a class="diagram" href="/images/publications/main/emomas.webp" target="_blank" rel="noopener"><img src="/images/publications/main/emomas.webp" alt="EmoMAS overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;"></a>
+  <div><strong>EmoMAS</strong><br><i><span class="self-author">Yunbo Long</span>, Yuhan Liu, Liming Xu</i><br>Bayesian orchestration for emotion-aware edge negotiation agents.<div class="pub-meta-row"><span class="pub-venue">ACL 2026 · LLM Agents Track · Oral</span><span class="pub-links"><a href="https://arxiv.org/abs/2604.07003"><em>[arXiv]</em></a></span></div></div>
+</div></div>
+
+<div class="publication-card first-author" data-topics="llm-agents" data-date="2025-12-01"><div class="publication-card__layout">
+  <a class="diagram" href="/images/publications/main/emodebt.webp" target="_blank" rel="noopener"><img src="/images/publications/main/emodebt.webp" alt="EmoDebt overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;"></a>
+  <div><strong>EmoDebt</strong><br><i><span class="self-author">Yunbo Long</span>, Yuhan Liu, Liming Xu, Alexandra Brintrup</i><br>Emotion-aware strategic reasoning for agent-to-agent debt recovery.<div class="pub-meta-row"><span class="pub-venue">AAMAS 2026 · Main Track · Oral</span><span class="pub-links"><a href="https://arxiv.org/abs/2503.21080"><em>[arXiv]</em></a></span></div></div>
+</div></div>
+
+<div class="publication-card first-author" data-topics="graph-learning ml trust" data-date="2025-11-01"><div class="publication-card__layout">
+  <a class="diagram" href="/images/publications/main/topofc.webp" target="_blank" rel="noopener"><img src="/images/publications/main/topofc.webp" alt="TopoFC overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;"></a>
+  <div><strong>GFC</strong><br><i><span class="self-author">Yunbo Long<sup>*</sup></span>, Jiaquan Zhang<sup>*</sup>, Xi Chen, Alexandra Brintrup</i><br><span style="font-size:0.78rem;color:#777;">* Equal contribution.</span><br>One-shot private federated clustering with gravitational potential fields.<div class="pub-meta-row"><span class="pub-venue">AAAI 2026 · Main Track</span><span class="pub-links"><a href="https://arxiv.org/abs/2512.00849"><em>[arXiv]</em></a></span></div></div>
+</div></div>
+
+<div class="publication-card first-author" data-topics="post-training ml" data-date="2026-04-22"><div class="publication-card__layout">
+  <a class="diagram" href="/images/publications/main/tablm.webp" target="_blank" rel="noopener"><img src="/images/publications/main/tablm.webp" alt="TabLM post-training overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;"></a>
+  <div><strong>TabGRAA</strong><br><i><span class="self-author">Yunbo Long<sup>*</sup></span>, Tejumade Afonja<sup>*</sup>, Guangya Hao, Alexandra Brintrup, Mario Fritz</i><br><span style="font-size:0.78rem;color:#777;">* Equal contribution.</span><br>Iterative reward-guided post-training for tabular language models.<div class="pub-meta-row"><span class="pub-venue">arXiv 2026</span><span class="pub-links"><a href="https://arxiv.org/abs/2604.18966"><em>[arXiv]</em></a></span></div></div>
+</div></div>
+
+<div class="publication-card first-author" data-topics="llm-agents" data-date="2026-03-31"><div class="publication-card__layout">
+  <a class="diagram" href="/images/publications/main/aisupervisor.webp" target="_blank" rel="noopener"><img src="/images/publications/main/aisupervisor.webp" alt="AI-Supervisor architecture" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;"></a>
+  <div><strong>AI-Supervisor</strong><br><i><span class="self-author">Yunbo Long</span></i><br>Autonomous research supervision through a persistent research world model.<div class="pub-meta-row"><span class="pub-venue">arXiv 2026</span><span class="pub-links"><a href="https://arxiv.org/abs/2603.24402"><em>[arXiv]</em></a></span></div></div>
+</div></div>
+
+<div class="publication-card" data-topics="post-training foundation" data-date="2026-04-13"><div class="publication-card__layout">
+  <a class="diagram" href="/images/publications/main/visualsymbolic.webp" target="_blank" rel="noopener"><img src="/images/publications/main/visualsymbolic.webp" alt="Visual-to-symbolic inference overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;"></a>
   <div><strong>ViSA-R2</strong><br><i>Pengze Li, Jiaquan Zhang, <span class="self-author">Yunbo Long</span>, Xinping Liu, Zhou Wenjie, Encheng Su, Zihang Zeng, Jiaqi Liu, Jiyao Liu, Junchi Yu, Lihao Liu, Philip Torr, Shixiang Tang, Aoran Wang, Xi Chen</i><br>Visual-to-symbolic analytical solution inference from field visualizations.<div class="pub-meta-row"><span class="pub-venue">arXiv 2026</span><span class="pub-links"><a href="https://arxiv.org/abs/2604.08863"><em>[arXiv]</em></a></span></div></div>
 </div></div>
 
-<div class="publication-card" data-topics="" data-date="2026-05-27"><div class="publication-card__layout">
-  <img src="/images/publications/main/spd.webp" alt="SPD overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;">
+<div class="publication-card" data-topics="post-training" data-date="2026-05-27"><div class="publication-card__layout">
+  <a class="diagram" href="/images/publications/main/spd.webp" target="_blank" rel="noopener"><img src="/images/publications/main/spd.webp" alt="SPD overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;"></a>
   <div><strong>SPD</strong><br><i>Guangya Hao, Yitong Shang, <span class="self-author">Yunbo Long</span>, Zhuokai Zhao, Hanxue Liang</i><br>Capability-selective subspace projection for self-policy distillation.<div class="pub-meta-row"><span class="pub-venue">arXiv 2026</span><span class="pub-links"><a href="https://arxiv.org/abs/2605.22675"><em>[arXiv]</em></a></span></div></div>
 </div></div>
 
-<div class="publication-card first-author" data-topics="graph-learning" data-date="2026-01-01"><div class="publication-card__layout">
-  <img src="/images/publications/main/hydro.webp" alt="HyDRO+ overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;">
+<div class="publication-card first-author" data-topics="graph-learning trust" data-date="2026-01-01"><div class="publication-card__layout">
+  <a class="diagram" href="/images/publications/main/hydro.webp" target="_blank" rel="noopener"><img src="/images/publications/main/hydro.webp" alt="HyDRO+ overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;"></a>
   <div><strong>HyDRO+</strong><br><i><span class="self-author">Yunbo Long</span>, Liming Xu, Alexandra Brintrup</i><br>Efficient privacy-preserving link prediction through condensed graphs.<div class="pub-meta-row"><span class="pub-venue">Expert Systems with Applications, 2026</span><span class="pub-links"><a href="https://arxiv.org/abs/2503.12156"><em>[arXiv]</em></a></span></div></div>
 </div></div>
 
-<div class="publication-card first-author" data-topics="" data-date="2024-09-25"><div class="publication-card__layout">
-  <img src="/images/publications/main/anomaly.webp" alt="Visual anomaly detection" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;">
+<div class="publication-card first-author" data-topics="ml" data-date="2024-09-25"><div class="publication-card__layout">
+  <a class="diagram" href="/images/publications/main/anomaly.webp" target="_blank" rel="noopener"><img src="/images/publications/main/anomaly.webp" alt="Visual anomaly detection" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;"></a>
   <div><strong>Anomaly Detection</strong><br><i><span class="self-author">Yunbo Long</span>, Zhengyang Ling, Sam Brook, Duncan McFarlane, Alexandra Brintrup</i><br>Cost-effective visual anomaly detection with unsupervised learning.<div class="pub-meta-row"><span class="pub-venue">IET Conference Proceedings, 2024</span><span class="pub-links"><a href="https://arxiv.org/abs/2409.15980"><em>[arXiv]</em></a></span></div></div>
 </div></div>
 
-<div class="publication-card first-author" data-topics="llm-agents" data-date="2025-11-01"><div class="publication-card__layout">
-  <img src="/images/publications/main/eqneg.webp" alt="EQ-Negotiator overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;">
+<div class="publication-card first-author" data-topics="llm-agents post-training" data-date="2025-11-01"><div class="publication-card__layout">
+  <a class="diagram" href="/images/publications/main/eqneg.webp" target="_blank" rel="noopener"><img src="/images/publications/main/eqneg.webp" alt="EQ-Negotiator overview" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;"></a>
   <div><strong>EQ-Negotiator</strong><br><i><span class="self-author">Yunbo Long</span>, Yuhan Liu, Alexandra Brintrup</i><br>Dynamic emotional personas for edge-deployable credit negotiation.<div class="pub-meta-row"><span class="pub-venue">NeurIPS2025@PersonaLLM</span><span class="pub-links"><a href="https://arxiv.org/abs/2511.03370"><em>[arXiv]</em></a></span></div></div>
 </div></div>
 
-<div class="publication-card first-author" data-topics="data-generation" data-date="2025-03-01"><div class="publication-card__layout">
-  <img src="/images/publications/main/interlogic.webp" alt="Inter-column logical relationships paper" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;">
+<div class="publication-card first-author" data-topics="ml trust" data-date="2025-03-01"><div class="publication-card__layout">
+  <a class="diagram" href="/images/publications/main/interlogic.webp" target="_blank" rel="noopener"><img src="/images/publications/main/interlogic.webp" alt="Inter-column logical relationships paper" width="200" height="120" loading="lazy" decoding="async" style="width:200px;height:120px;object-fit:contain;margin-right:20px;border-radius:8px;background:#fff;"></a>
   <div><strong>Inter-Column Logic</strong><br><i><span class="self-author">Yunbo Long</span>, Liming Xu, Alexandra Brintrup</i><br>Evaluating logical relationships in synthetic tabular data.<div class="pub-meta-row"><span class="pub-venue">ICLR2025@SynData</span><span class="pub-links"><a href="https://arxiv.org/abs/2502.04055"><em>[arXiv]</em></a></span></div></div>
 </div></div>
 
-<script src="/assets/js/show_publications.js"></script>
+<div class="publication-card first-author" data-topics="social ml" data-date="2025-01-08"><div class="publication-card__layout">
+ <a class="diagram" href="/images/publications/main/synthetic.svg" target="_blank" rel="noopener"><img src="/images/publications/main/synthetic.svg" alt="Leveraging synthetic data to tackle machine learning challenges in supply chains: challenges, methods, applications, and research opportunities" loading="lazy"></a>
+ <div><strong>Leveraging synthetic data to tackle machine learning challenges in supply chains: challenges, methods, applications, and research opportunities</strong><br><i><span class="self-author">Yunbo Long</span>, Sebastian Kroeger, Michael F. Zaeh, Alexandra Brintrup</i><br>A review of synthetic data methods for supply chain applications.<div class="pub-meta-row"><span class="pub-venue">International Journal of Production Research · 2025</span><span class="pub-links"><a href="https://doi.org/10.1080/00207543.2024.2447927">[DOI]</a></span></div></div>
+</div></div>
+<script src="/assets/js/show_publications.js?v=solar"></script>
 </section>
 <section id="experience"><h2>Experience</h2><div class="experience-container">
   <div class="experience-card"><img class="experience-logo" src="/images/institutions/cambridge.svg" alt="University of Cambridge crest" loading="lazy" decoding="async"><div class="experience-info"><strong>University of Cambridge</strong><br>2022 – 2026<br>MPhil &amp; PhD, Department of Engineering</div></div>
@@ -163,4 +175,4 @@ redirect_from:
 </ul></section>
 </section>
 <footer>© Yunbo Long <a href="#planet">Back to the planet ↑</a></footer></main>
-<script src="/assets/three.min.js"></script><script src="/assets/planet.js?v=walk1"></script></body></html>
+<script src="/assets/three.min.js"></script><script src="/assets/planet.js?v=solar"></script></body></html>

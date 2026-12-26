@@ -44,3 +44,22 @@ main{width:min(90%,940px);margin:auto}main section{padding:34px 0;border-bottom:
 #scene a[hidden],[hidden]{display:none!important}
 @media(max-width:600px){#walkbar button{font-size:12px;padding:8px 9px}#walkfoot small{font-size:11px}#reader{padding:0 14px 18px}.hint{font-size:11px}.readerbar{font-size:14px}}
 #scene{min-height:0;min-width:0}#globe{display:block;position:absolute;inset:0}
+html{--text:#39201e;--muted:#705855;--bg:#fffdf9;--line:#e7d8ce;--chip:#f4e1d5;--link:#943d28;--sky:linear-gradient(124deg,#fff8ed 16%,#f3ded0 47%,#947174 72%,#2c263e)}
+header{background:#fffaf4}
+#clock{font:600 13px/1.2 Arial;font-variant-numeric:tabular-nums;letter-spacing:.03em;color:#89422e}
+#planet:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(1.3px 1.3px at 40px 65px,#fff,transparent) 0 0/110px 101px,radial-gradient(1.6px 1.6px at 78px 20px,#fff,transparent) 0 0/137px 115px;mask-image:linear-gradient(90deg,transparent 40%,black 88%)}
+#planet.walking{background:linear-gradient(125deg,#f8cfac,#ad7970 48%,#34293e 80%)}
+#planet .primary,.pub-button-container button.active,#walkfoot #enterPlace{background:#823424;color:white}
+#planet .hint{color:#52281e;background:#fff9f0dc;border-radius:2rem;width:fit-content;left:50%;transform:translateX(-50%);padding:6px 16px;white-space:nowrap}
+#discovery{position:absolute;top:80px;left:50%;transform:translateX(-50%);z-index:4;max-width:90%;width:350px;padding:16px 18px;background:#fff8ee;border-radius:16px;box-shadow:0 6px 25px #20101935}
+#dismiss{float:right;padding:0 9px;font-size:18px}#again{font-size:13px;margin-top:8px}
+#sky{background:linear-gradient(135deg,#331d29,#73392c)}
+.publication-card__layout img{background:#fff;object-fit:contain;cursor:zoom-in}
+.publication-card__layout strong{line-height:1.26;display:inline-block}
+.pub-button-container{display:flex;flex-wrap:wrap;gap:4px}
+.pub-button-container button{padding:7px 11px;margin:0}
+#news .profile-list-section{max-height:232px;padding:0;border:0}
+#scene a{color:#5b241b}
+@media(max-width:800px){html{--sky:linear-gradient(168deg,#fffcf7 22%,#f3dac8 54%,#785561 82%,#2c263e)}#clock{font-size:12px}.logo{width:auto}#clock{order:-1}nav a[href="#about"]{margin-left:0}nav{justify-content:space-between}nav:after{content:"";order:-1;width:100%;height:0;display:none}.logo{min-width:55%}#planet .hint{font-size:clamp(9px,2.55vw,12px)}}
+.diagram{width:25%;flex:none}.publication-card__layout .diagram img{width:100%!important;display:block}
+@media(max-width:800px){.diagram{width:100%}nav{display:grid;grid-template-columns:repeat(4,auto)}nav .logo{grid-column:span 2}#clock{grid-column:span 2;text-align:right}}
