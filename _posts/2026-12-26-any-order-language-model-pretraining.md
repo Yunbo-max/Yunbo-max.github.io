@@ -98,6 +98,18 @@ This gives an any-order interpretation of the corresponding masked objective. Th
 
 For example, suppose two missing tokens must agree and either value is equally likely. Two independent draws disagree half the time. A sequential reveal can use the first draw to determine the second. Measuring a pretraining loss alone will not tell us which error we are seeing during generation.
 
+## What changes when we move from images to language?
+
+Imagine a photograph of a dog chasing a cyclist. If I draw the wheels before the dog, I can still end up with exactly the same picture. A raster scan gives me a convenient way to visit the pixels. The scene itself gives me little reason to start in the top left.
+
+Now write a caption. “The dog chased the cyclist” and “The cyclist chased the dog” contain the same words. Their positions tell us who did the chasing.
+
+It is tempting to conclude that a language model should always generate from left to right. But I just changed **where the words go**. What happens if I change only **when they appear**?
+
+Suppose I show you “The ___ chased the cyclist” and reveal “dog” last. The dog is still doing the chasing. I have changed the prediction problem without changing the sentence.
+
+That distinction matters in both domains. An image model must preserve spatial relations even if it generates patches in random order. A language model must preserve linguistic relations even if it fills a sentence from the middle out. Language gives us a particularly useful default order for continuation. Whether that order also makes a good curriculum for learning every other task is a separate question.
+
 ## What if we reward the best orders?
 
 There are two places we can put the logarithm. For a sentence x, consider
@@ -115,13 +127,95 @@ A soft minimum over a few sampled orders and extra weight on the hardest orders 
 
 This is where I would start an experiment on recurrence. Take the moment just before the model fills B. Both endpoints are now visible.
 
-**More depth, K.** Keep the mask fixed and run another internal update. Can the model combine the two endpoints more reliably? A local neural cellular automaton can propagate evidence across several cells over successive updates. Repeating the same prediction without changing any state cannot do that.
+**More depth, K.** Keep the mask fixed and run another internal update. Can the model combine the two endpoints more reliably? Repeating the same prediction without changing any state cannot do that.
 
 **More reveal rounds, R.** Change what is visible, then ask whether a hidden state from the previous round is still useful. Before C was revealed, the model had good reason to expect another zero. If C turns out to be one, the correct probability for B drops from 0.9 to 0.5. Carrying over a confident guess can now hurt.
 
 I would start with two tests. For K, freeze the visible tokens and measure the change in loss separately for agreeing and disagreeing endpoints. For state reuse across R, replay exactly the same reveals with the state reset, carried over, or shuffled between examples. Match the compute budget and keep the final visible context identical.
 
 There is a limit to what any of these interventions can achieve. When the two endpoints disagree, the middle token really is a fair coin. A better model should become **less confident**. That is the result I would look for first.
+
+## Do we really need to learn every order?
+
+Go back to the three-token language. The model could start in the middle and still get everything right. What mattered was whether the next prediction could use a familiar local relationship. How far could we take that idea?
+
+Consider a row of eight integers. Each number is one greater than the number to its left. I give you only the fourth number, **4**.
+
+In one round, a known number can tell its left neighbour to subtract one and its right neighbour to add one. Newly filled positions have to wait until the next round before they can pass the information on.
+
+<div class="order-lab" id="rule-lab" markdown="0">
+<p><strong>One rule, eight positions</strong></p>
+<div id="rule-cells" aria-live="polite">· · · 4 · · · ·</div>
+<div id="rule-controls" hidden>
+<label for="seed-position">Starting position</label>
+<select id="seed-position" aria-label="Starting position"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+<div><button type="button" id="rule-next">Next round →</button> <button type="button" id="rule-reset">Reset</button></div>
+</div>
+</div>
+<style>
+#rule-cells{margin:14px 0;font-family:monospace;font-size:18px}
+#rule-cells div{display:grid;grid-template-columns:2em repeat(8,1fr);gap:3px;margin:4px 0;text-align:center}
+#rule-cells span,#rule-cells b{padding:4px 0;background:#fffaf6;border-radius:4px}
+#rule-cells b{background:#853c28;color:white}
+#rule-controls button{font-size:14px;padding:6px 10px;margin-top:8px}
+#rule-controls button:disabled{opacity:.5;cursor:default}
+</style>
+<script>
+(function(){
+  const cells=document.getElementById('rule-cells');
+  const start=document.getElementById('seed-position');
+  const next=document.getElementById('rule-next');
+  let row,round;
+  function render(previous){
+    const line=document.createElement('div');
+    line.setAttribute('aria-label','Round '+round);
+    line.append('R'+round);
+    row.forEach((n,i)=>{
+      const el=document.createElement(n!=null && previous[i]==null?'b':'span');
+      el.textContent=n==null?'·':n;
+      line.append(el);
+    });
+    cells.append(line);
+    next.disabled=row.every(n=>n!=null);
+  }
+  function reset(){
+    cells.replaceChildren();
+    row=Array(8).fill(null);
+    row[Number(start.value)-1]=4;
+    round=0;
+    render([]);
+  }
+  next.onclick=()=>{
+    const prev=row;
+    row=prev.map((n,i)=>{
+      if(n!=null)return n;
+      if(prev[i-1]!=null)return prev[i-1]+1;
+      if(prev[i+1]!=null)return prev[i+1]-1;
+      return null;
+    });
+    round++;
+    render(prev);
+  };
+  start.onchange=reset;
+  document.getElementById('rule-reset').onclick=reset;
+  reset();
+  document.getElementById('rule-controls').hidden=false;
+})();
+</script>
+
+After one round we have 3, 4 and 5. After four rounds we have the entire row. Move the 4 to the first position and the same rule gives us 4 through 11 in seven rounds. In both cases, the distance to the furthest empty position determines how many rounds we need.
+
+Here is the part I find interesting. Suppose a model saw only rows of length eight during training. If it learned the update rule exactly, we could give it a longer row and let it run longer, provided it could represent the new numbers. If it learned that position five usually contains a 5, even moving the starting point would break it.
+
+The example separates three things that are easy to conflate. The numbers have an order in the finished row. We choose which number to reveal first. The computation can then spread in both directions at once.
+
+Real language gives us a tougher test. The word after “The” is uncertain, and a new clue can overturn a guess made many steps ago. Even our three-token language required a change of confidence when the endpoints disagreed. A reusable rule for language would have to carry uncertainty and revise it as evidence arrives.
+
+So do we need random orders during pretraining? The chain rule alone gives us no reason to require them. Random masks might still be useful because they make shortcuts harder to rely on. I would train one model on a few structured patterns and another on random masks, match their compute, then test both on unseen patterns, longer sequences, and finally both changes together.
+
+If the first model succeeds, we have evidence that some of the flexibility we want at inference can emerge from a much narrower training curriculum. If it fails only on longer sequences, changing the mask distribution may be solving the wrong problem.
+
+**Could we learn the rules once and apply them in any order, at any length?**
 
 ## Further reading
 

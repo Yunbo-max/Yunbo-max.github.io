@@ -2,11 +2,9 @@
 layout: journal
 title: Blog
 permalink: /blog/
-description: Research notes on foundation model pretraining, post-training and LLM agent systems.
+description: "Blog posts by Yunbo Long."
 ---
-<div class="eyebrow">Yunbo Long · Research notes</div>
-<h1>Blog</h1>
-<p class="dek">Research notes on <b>foundation model pretraining</b>, <b>post-training</b> and <b>LLM agent systems</b>.</p>
+<style>.journal{padding-top:clamp(20px,4vw,48px)}.journal .entry:first-of-type{border-top:0;padding-top:0}</style>
 {% for post in site.posts %}
 <article class="entry">
 <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %b %Y" }}</time>
