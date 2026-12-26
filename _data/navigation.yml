@@ -1,3 +1,5 @@
 main:
+  - title: "Blog"
+    url: /blog/
   - title: "CV"
     url: /files/Yunbo_Long_CV27.pdf

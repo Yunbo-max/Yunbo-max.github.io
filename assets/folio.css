@@ -103,3 +103,19 @@ h1{font-size:min(5.9vw,82px);letter-spacing:-.06em;margin:20px 0 28px}
  93.75%{transform:translate(37.09px,17.51px)}
  100%{transform:translate(38.50px,20.00px)}
 }
+nav [aria-current="page"]{color:var(--link);font-weight:bold}
+@media(min-width:801px) and (max-width:1020px){nav{gap:16px;font-size:14px}.logo{font-size:19px}#clock{font-size:12px}}
+@media(max-width:800px){nav{grid-template-columns:repeat(5,auto);column-gap:6px}nav .logo{grid-column:span 3}#clock{grid-column:span 2}}
+.journal{max-width:790px;padding-top:clamp(40px,8vw,90px);overflow-wrap:anywhere}
+.journal h1{font:normal clamp(38px,6vw,72px)/1.09 Georgia;letter-spacing:-.045em;margin:22px 0}
+.journal .dek{font:22px/1.5 Georgia;color:var(--muted);margin-bottom:50px}
+.journal .entry{border-top:1px solid var(--line);padding:30px 0;border-bottom:0}
+.journal .entry h2{font-size:30px;margin:8px 0}
+.journal .entry h2 a{color:var(--text)}
+.journal .byline,.journal time{font-size:15px;color:var(--muted)}
+.journal .prose{font:19px/1.75 Georgia;margin:40px 0}
+.journal .prose h2{margin-top:1.4em}
+.journal .prose img{max-width:100%;height:auto}
+.journal .prose pre,.journal .prose table{display:block;overflow:auto;font-size:15px}
+.journal .prose pre,.journal blockquote{padding:16px;background:#f7eee6;border-left:3px solid var(--link);margin:20px 0}
+.journal footer{border-top:1px solid var(--line)}

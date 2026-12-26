@@ -294,6 +294,7 @@ function buildWorld(T){
    [balloon,.62,'News','#news',.08,1.27],
    [houses[0],.78,'Contact','#about',-1.26,.35],
    [houses[2],.78,'CV','/files/Yunbo_Long_CV27.pdf',1.24,.35],
+   [houses[3],.84,'Blog','/blog/',1.63,.76],
    [houses[4],.78,'Experience','#experience',-1.87,.55],
    [houses[5],.78,'Awards','#awards',2.6,.48],
    [houses[6],.78,'Service','#service',3.6,.36],
