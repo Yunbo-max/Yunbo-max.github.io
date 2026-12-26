@@ -82,3 +82,24 @@ h1{font-size:min(5.9vw,82px);letter-spacing:-.06em;margin:20px 0 28px}
  .hero{padding-top:30px}.questions{margin:0 auto 16px}.questions li{padding:9px 0;font-size:17px;gap:11px}h1{font-size:clamp(42px,13vw,65px);margin:14px 0 20px}
  .eyebrow{font-size:10px}.logo{font-size:18px}#clock{font-size:11px}
 }
+.logo .satellite{transform:translate(38.5px,20px);transform-origin:0 0}
+@media(prefers-reduced-motion:no-preference){.logo .satellite{animation:orbit 5s linear infinite}}
+@keyframes orbit{
+ 0%{transform:translate(38.50px,20.00px)}
+ 6.25%{transform:translate(37.09px,22.49px)}
+ 12.5%{transform:translate(33.08px,24.60px)}
+ 18.75%{transform:translate(27.08px,26.01px)}
+ 25%{transform:translate(20.00px,26.50px)}
+ 31.25%{transform:translate(12.92px,26.01px)}
+ 37.5%{transform:translate(6.92px,24.60px)}
+ 43.75%{transform:translate(2.91px,22.49px)}
+ 50%{transform:translate(1.50px,20.00px)}
+ 56.25%{transform:translate(2.91px,17.51px)}
+ 62.5%{transform:translate(6.92px,15.40px)}
+ 68.75%{transform:translate(12.92px,13.99px)}
+ 75%{transform:translate(20.00px,13.50px)}
+ 81.25%{transform:translate(27.08px,13.99px)}
+ 87.5%{transform:translate(33.08px,15.40px)}
+ 93.75%{transform:translate(37.09px,17.51px)}
+ 100%{transform:translate(38.50px,20.00px)}
+}
