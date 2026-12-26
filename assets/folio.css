@@ -43,3 +43,4 @@ main{width:min(90%,940px);margin:auto}main section{padding:34px 0;border-bottom:
 #sky button:hover{background:#294861}
 #scene a[hidden],[hidden]{display:none!important}
 @media(max-width:600px){#walkbar button{font-size:12px;padding:8px 9px}#walkfoot small{font-size:11px}#reader{padding:0 14px 18px}.hint{font-size:11px}.readerbar{font-size:14px}}
+#scene{min-height:0;min-width:0}#globe{display:block;position:absolute;inset:0}
